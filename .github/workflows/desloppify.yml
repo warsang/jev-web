@@ -29,10 +29,14 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install "desloppify[full]==1.0"
+      - run: npm ci --no-audit --no-fund
       - run: node --test scripts/check-desloppify.test.mjs
       - name: Scan and report the dimensions
         run: |
           desloppify --lang javascript scan --path . --profile ci --no-badge
           desloppify --lang javascript status --json > /tmp/javascript.json
           node -e "const j=require('/tmp/javascript.json'); for (const [k,v] of Object.entries(j.dimension_scores)) if (v.checks) console.log(k, v.score, v.failing + '/' + v.checks)"
+          desloppify --lang javascript show test_coverage --status open | head -80
+          desloppify --lang javascript show structural --status open | head -60
+          desloppify --lang javascript show smells --status open | head -60
       - run: node scripts/check-desloppify.mjs
