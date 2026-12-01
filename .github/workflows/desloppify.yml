@@ -30,4 +30,9 @@ jobs:
           python-version: '3.11'
       - run: pip install "desloppify[full]==1.0"
       - run: node --test scripts/check-desloppify.test.mjs
+      - name: Scan and report the dimensions
+        run: |
+          desloppify --lang javascript scan --path . --profile ci --no-badge
+          desloppify --lang javascript status --json > /tmp/javascript.json
+          node -e "const j=require('/tmp/javascript.json'); for (const [k,v] of Object.entries(j.dimension_scores)) if (v.checks) console.log(k, v.score, v.failing + '/' + v.checks)"
       - run: node scripts/check-desloppify.mjs
