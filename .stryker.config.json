@@ -6,6 +6,17 @@
   },
   "mutate": ["src/config.mjs", "src/registry.mjs"],
   "coverageAnalysis": "off",
+  "ignorePatterns": [
+    "node_modules",
+    ".git",
+    ".stryker-tmp",
+    ".desloppify",
+    "dist-demo",
+    "reports",
+    "coverage",
+    "export",
+    "demo"
+  ],
   "reporters": ["clear-text", "json", "progress"],
   "jsonReporter": {
     "fileName": "reports/mutation/mutation.json"

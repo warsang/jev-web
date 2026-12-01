@@ -56,7 +56,7 @@
     "spec:check": "node scripts/check-properties.mjs && node scripts/check-runtime-monitors.mjs",
     "spec:test": "node scripts/run-properties.mjs",
     "fuzz": "node fuzz/run.mjs",
-    "mutation:gate": "stryker run --since origin/main",
+    "mutation:gate": "node scripts/mutation-changed-lines.mjs",
     "merge:check": "node scripts/check-merge-gate.mjs",
     "assurance:collect": "node scripts/assurance/collect.mjs",
     "assurance:check": "node scripts/assurance/check.mjs",
