@@ -1,0 +1,7 @@
+{
+  "_note": "Coverage floors for the CI-measured src tree, enforced by scripts/check-coverage.mjs (npm run check:coverage) and npm run assurance:check. c8 runs every test file under test/ and every property file under spec/properties/, with runtime monitors enabled, and measures src/ including files no test imports. Two rules, and the stricter one wins: a merge must not lower a metric (the floor below), and no metric may sit below 80 (MINIMUM_COVERAGE in the checker). Floors are whole points with one to two points of headroom below the runner measurement: raise freely when a change genuinely improves the suite, lower only deliberately, in the commit that accepts the debt, with the reason in the message.",
+  "lines": 90,
+  "branches": 80,
+  "functions": 92,
+  "statements": 90
+}

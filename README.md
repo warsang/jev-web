@@ -830,3 +830,22 @@ TypeScript definitions for the whole surface ship in the package
 
 MIT (runtime code). Model weights keep their own license (the reference export
 is Apache-2.0).
+
+<!-- assurance:begin -->
+## Assurance
+
+Measured at `2026-12-01` on commit `06b4bcb`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+
+| Layer | Score | Floor | Status |
+|---|---:|---:|---|
+| Coverage (lines) | 91.95% | 90% | ok |
+| Coverage (branches) | 82.05% | 80% | ok |
+| Coverage (functions) | 93.85% | 92% | ok |
+| Coverage (statements) | 91.95% | 90% | ok |
+| Code health (objective) | 86.0 | 84 | ok |
+| Formal properties | 24 | 24 | ok |
+| Runtime monitors | 5 | 5 | ok |
+| Fuzz targets | 4 | 4 | ok |
+| Test files | 25 | 25 | ok |
+| Lint | zero warnings | | |
+<!-- assurance:end -->

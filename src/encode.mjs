@@ -9,12 +9,29 @@
 // every (question, option) pair; `groups` groups pair indices per question.
 // The ONNX graph consumes these directly (see the model's export docs).
 
+import { checkProperty, monitorProperty } from "./assurance/monitors.mjs";
+
 export class DecisionInputTooLongError extends Error {
   constructor(message) {
     super(message);
     this.name = "DecisionInputTooLongError";
   }
 }
+
+monitorProperty(
+  "P-12",
+  "decision layout bookkeeping matches the emitted token sequence",
+  (input) => {
+    if (input.seg.length !== input.inputIds.length) return false;
+    if (input.length !== input.inputIds.length) return false;
+    if (input.pairQ.length !== input.totalPairs || input.pairOpt.length !== input.totalPairs) return false;
+    const slots = input.groups.flat();
+    if (slots.length !== input.totalPairs) return false;
+    if (slots.some((slot, index) => slot !== index)) return false;
+    const limit = input.totalPairs + input.groups.length;
+    return input.seg.every((slot) => slot === -1 || (Number.isInteger(slot) && slot >= 0 && slot < limit));
+  },
+);
 
 // Runtime-independent: take pre-tokenized ids and lay out the sequence.
 export function buildDecisionInput({
@@ -64,7 +81,7 @@ export function buildDecisionInput({
         `(state capped at ${maxStateTokens}) — shorten the questions or the state`,
     );
   }
-  return { inputIds, seg, pairQ, pairOpt, groups, truncated, length: inputIds.length, totalPairs };
+  return checkProperty("P-12", { inputIds, seg, pairQ, pairOpt, groups, truncated, length: inputIds.length, totalPairs });
 }
 
 // Shared marker lookup: every marker must encode to exactly one token id.

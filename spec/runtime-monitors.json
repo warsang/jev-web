@@ -1,0 +1,9 @@
+{
+  "monitors": [
+    { "id": "P-01", "module": "src/answers.mjs" },
+    { "id": "P-05", "module": "src/answers.mjs" },
+    { "id": "P-10", "module": "src/questions.mjs" },
+    { "id": "P-12", "module": "src/encode.mjs" },
+    { "id": "P-18", "module": "src/util.mjs" }
+  ]
+}

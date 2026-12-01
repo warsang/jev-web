@@ -1,7 +1,11 @@
 node_modules/
+.desloppify/
 dist/
 dist-dev/
 dist-demo/
+reports/
+.stryker-tmp/
+coverage/
 *.log
 .DS_Store
 

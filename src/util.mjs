@@ -6,7 +6,25 @@
 // safe under concurrent callers.
 
 /** Monotonic-ish clock: performance.now() where available, else Date.now(). */
+import { checkProperty, monitorProperty } from "./assurance/monitors.mjs";
+
 export const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+monitorProperty(
+  "P-18",
+  "argmax returns the first maximum or -1 for an empty input",
+  ({ values, index }) => {
+    if (values.length === 0) return index === -1;
+    if (!Number.isInteger(index) || index < 0 || index >= values.length) return false;
+    const chosen = Number(values[index]);
+    for (let i = 0; i < values.length; i++) {
+      const value = Number(values[i]);
+      if (value > chosen) return false;
+      if (i < index && value >= chosen) return false;
+    }
+    return true;
+  },
+);
 
 /**
  * Build a Hugging Face `resolve` URL.
@@ -36,7 +54,7 @@ export function argmax(values) {
     const v = Number(values[i]);
     if (best === -1 || v > bestValue) { best = i; bestValue = v; }
   }
-  return best;
+  return checkProperty("P-18", { values, index: best }).index;
 }
 
 /**

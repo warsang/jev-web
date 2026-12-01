@@ -314,7 +314,7 @@ export async function createDecision2Decider({
       const answerPos = [];
       const optionPos = [];
       const metas = [];
-      let truncated = false;
+      const truncated = false;
       let length = 0;
 
       for (const q of normalized) {

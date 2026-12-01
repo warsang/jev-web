@@ -239,7 +239,7 @@ export function buildVegaPrompt({
   const enc = (s) => encode(s, false);
   const bos = bosId === null ? [] : [bosId];
   let truncated = false;
-  let head = enc(VEGA_HEAD);
+  const head = enc(VEGA_HEAD);
   const qFull = enc(VEGA_QUESTION.replace("{t}", qdef.t).replace("{ins}", qdef.ins));
   if (qFull.length > insMaxTokens) truncated = true;
   let qids = qFull.slice(0, insMaxTokens);
