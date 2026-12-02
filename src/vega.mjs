@@ -28,16 +28,6 @@
  * ./vega/split.mjs, and the shared protocol in ./vega/prompt.mjs,
  * ./vega/batch.mjs, ./vega/answers.mjs and ./vega/perception.mjs.
  */
-import "./vega/constants.mjs";
-import "./vega/prompt.mjs";
-import "./vega/batch.mjs";
-import "./vega/answers.mjs";
-import "./vega/perception.mjs";
-import "./vega/session.mjs";
-import "./vega/fused.mjs";
-import "./vega/split.mjs";
-import "./vega/decider.mjs";
-
 export { createVegaDecider } from "./vega/decider.mjs";
 export {
   VEGA_DEFAULT_MODEL,

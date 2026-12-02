@@ -1,7 +1,3 @@
-import "./decision2/constants.mjs";
-import "./decision2/protocol.mjs";
-import "./decision2/decider.mjs";
-
 export {
   DECISION2_DEFAULT_MODEL,
   DECISION2_DEFAULT_REVISION,

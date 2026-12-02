@@ -1,8 +1,3 @@
-import "./laya/constants.mjs";
-import "./laya/protocol.mjs";
-import "./laya/tokenizer.mjs";
-import "./laya/decider.mjs";
-
 export { requestPersistentStorage, fetchCachedBytes, fetchOnnxExternalData } from "./fetch.mjs";
 export {
   LAYA_DEFAULT_MODEL,
