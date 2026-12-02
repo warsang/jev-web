@@ -10,6 +10,24 @@ import { checkProperty, monitorProperty } from "./assurance/monitors.mjs";
 
 export const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
+const optionalFailureHook = { enabled: false, listener: null };
+
+export function setOptionalFailureHook({ enabled = true, listener = null } = {}) {
+  optionalFailureHook.enabled = Boolean(enabled);
+  optionalFailureHook.listener = typeof listener === "function" ? listener : null;
+  return () => {
+    optionalFailureHook.enabled = false;
+    optionalFailureHook.listener = null;
+  };
+}
+
+export function reportOptionalFailure(error) {
+  if (!optionalFailureHook.enabled) return;
+  const listener = optionalFailureHook.listener;
+  if (typeof listener === "function") listener(error);
+  else console.debug(error);
+}
+
 monitorProperty(
   "P-18",
   "argmax returns the first maximum or -1 for an empty input",

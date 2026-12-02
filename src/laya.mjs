@@ -19,7 +19,7 @@
 
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedBytes, fetchOnnxExternalData } from "./fetch.mjs";
 
 // The fetch helpers were born here; re-export so hosts (and older tests) that
@@ -340,7 +340,7 @@ export async function createLayaDecider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
 
   const resolvedDevice = device !== "auto"
@@ -503,8 +503,8 @@ export async function createLayaDecider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await encoder.release?.(); } catch { /* optional */ }
-      try { await head.release?.(); } catch { /* optional */ }
+      try { await encoder.release?.(); } catch (error) { reportOptionalFailure(error); }
+      try { await head.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

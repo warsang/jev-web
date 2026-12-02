@@ -35,7 +35,7 @@
  */
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedJson, fetchCachedBytes, fetchOnnxExternalData } from "./fetch.mjs";
 
 export const CLEF_DEFAULT_MODEL = "warsang/clef-text-0.6b-web";
@@ -371,7 +371,7 @@ export async function createClefDecider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
   const resolvedDevice = device !== "auto"
     ? device
@@ -388,7 +388,7 @@ export async function createClefDecider({
     // garbage JSON all fall through to the shipped defaults.
     config = await fetchCachedJson(url, { fetchImpl, nullOn404: true });
     if (config != null) configSource = url;
-  } catch { /* fall through to the shipped defaults */ }
+  } catch (error) { reportOptionalFailure(error); }
   const cfg = { ...CLEF_DEFAULTS, ...(config ?? {}) };
   const effMaxLen = Number.isFinite(maxLen) && maxLen > 0 ? maxLen : cfg.maxLen;
 
@@ -495,7 +495,7 @@ export async function createClefDecider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await session.release?.(); } catch { /* optional */ }
+      try { await session.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

@@ -29,7 +29,7 @@
 
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedJson, fetchCachedBytes, fetchOnnxExternalData, JsonParseError } from "./fetch.mjs";
 
 export const STRANDS_DEFAULT_MODEL = "onnx-community/strands-decider-2B-hobson-v19-ONNX";
@@ -569,7 +569,7 @@ export async function createStrandsDecider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
 
   // Calibration resolution order: this call's explicit options, then the
@@ -718,7 +718,7 @@ export async function createStrandsDecider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await session.release?.(); } catch { /* optional */ }
+      try { await session.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

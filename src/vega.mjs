@@ -38,7 +38,7 @@
  */
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedJson, fetchCachedBytes, fetchOnnxExternalData, HttpError } from "./fetch.mjs";
 
 export const VEGA_DEFAULT_MODEL = "warsang/vega-08b-web";
@@ -726,7 +726,7 @@ async function createVegaFusedDecider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
   const resolvedDevice = device !== "auto"
     ? device
@@ -745,7 +745,7 @@ async function createVegaFusedDecider({
     // garbage JSON all fall through to the shipped defaults.
     config = await fetchCachedJson(configUrl, { fetchImpl, nullOn404: true });
     if (config != null) configSource = configUrl;
-  } catch { /* fall through to the shipped defaults */ }
+  } catch (error) { reportOptionalFailure(error); }
   const cfg = { ...VEGA_DEFAULTS, ...(config ?? {}) };
   const calibration = config?.calibration ?? {};
   const effRisk = risk ?? calibration.default_risk ?? cfg.default_risk ?? VEGA_DEFAULTS.risk;
@@ -907,8 +907,8 @@ async function createVegaFusedDecider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await torso.release?.(); } catch { /* optional */ }
-      try { await engine.release?.(); } catch { /* optional */ }
+      try { await torso.release?.(); } catch (error) { reportOptionalFailure(error); }
+      try { await engine.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }
@@ -945,7 +945,7 @@ async function createVegaSplitDecider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
   const resolvedDevice = device !== "auto" ? device : "wasm";
   const executionProviders = resolvedDevice === "webgpu" ? ["webgpu", "wasm"] : ["wasm"];
@@ -961,7 +961,7 @@ async function createVegaSplitDecider({
     // garbage JSON all fall through to the shipped defaults.
     config = await fetchCachedJson(configUrl, { fetchImpl, nullOn404: true });
     if (config != null) configSource = configUrl;
-  } catch { /* fall through to the shipped defaults */ }
+  } catch (error) { reportOptionalFailure(error); }
   const cfg = { ...VEGA_DEFAULTS, ...(config ?? {}) };
   const calibration = config?.calibration ?? {};
   const adapters = Array.isArray(config?.adapters) ? config.adapters : [];
@@ -1154,9 +1154,9 @@ async function createVegaSplitDecider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await embed.release?.(); } catch { /* optional */ }
-      try { await decoder.release?.(); } catch { /* optional */ }
-      try { await engine.release?.(); } catch { /* optional */ }
+      try { await embed.release?.(); } catch (error) { reportOptionalFailure(error); }
+      try { await decoder.release?.(); } catch (error) { reportOptionalFailure(error); }
+      try { await engine.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

@@ -40,7 +40,7 @@
  */
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedJson, fetchCachedBytes, fetchOnnxExternalData } from "./fetch.mjs";
 
 export const DECISION3_DEFAULT_MODEL = "warsang/d3-edge-web";
@@ -402,7 +402,7 @@ export async function createDecision3Decider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
   const resolvedDevice = device !== "auto"
     ? device
@@ -417,7 +417,7 @@ export async function createDecision3Decider({
     // garbage JSON all fall through to the shipped defaults.
     config = await fetchCachedJson(url, { fetchImpl, nullOn404: true });
     if (config != null) configSource = url;
-  } catch { /* fall through to the shipped defaults */ }
+  } catch (error) { reportOptionalFailure(error); }
   if (config?.format_id && config.format_id !== "d3-code-readout-v1") {
     throw new TypeError(`decision3: unsupported format_id "${config.format_id}"`);
   }
@@ -450,7 +450,7 @@ export async function createDecision3Decider({
           enable_thinking: false,
         });
         if (typeof rendered === "string") return rendered;
-      } catch { /* fall through to the built-in Qwen3.5 rendering */ }
+      } catch (error) { reportOptionalFailure(error); }
     }
     return renderDecision3Chat(messages[0].content, messages[1].content);
   };
@@ -567,8 +567,8 @@ export async function createDecision3Decider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await torso.release?.(); } catch { /* optional */ }
-      try { await readout.release?.(); } catch { /* optional */ }
+      try { await torso.release?.(); } catch (error) { reportOptionalFailure(error); }
+      try { await readout.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

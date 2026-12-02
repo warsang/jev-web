@@ -5,7 +5,7 @@
 // builds). Everything heavy stays out of module scope.
 
 import { normalizeQuestions } from "./questions.mjs";
-import { now, createSerialQueue } from "./util.mjs";
+import { now, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { buildDecisionInput, typedMarkerIds } from "./encode.mjs";
 import { answersFromScores } from "./answers.mjs";
 import {
@@ -38,7 +38,7 @@ export async function createDecider({
   if (wasmPaths) {
     try {
       tf.env.backends.onnx.wasm.wasmPaths = wasmPaths;
-    } catch { /* older runtime: ignore */ }
+    } catch (error) { reportOptionalFailure(error); }
   }
   const remote = await loadModelConfig({ model, revision, fetchImpl });
   const resolvedDevice = resolveDevice({ device, webgpu: await detectWebGPU(scope) });
@@ -150,7 +150,7 @@ export async function createDecider({
       return out;
     },
     async dispose() {
-      try { await net?.dispose?.(); } catch { /* optional */ }
+      try { await net?.dispose?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }

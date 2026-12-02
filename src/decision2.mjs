@@ -23,7 +23,7 @@
 
 import { normalizeQuestions } from "./questions.mjs";
 import { softmaxWithTemperature } from "./answers.mjs";
-import { now, hfUrl, argmax, createSerialQueue } from "./util.mjs";
+import { now, hfUrl, argmax, createSerialQueue, reportOptionalFailure } from "./util.mjs";
 import { fetchCachedBytes, fetchCachedJson, fetchOnnxExternalData } from "./fetch.mjs";
 
 export const DECISION2_DEFAULT_MODEL = "onnx-community/Decision-2.0-Kai-0.6B-ONNX";
@@ -242,7 +242,7 @@ export async function createDecision2Decider({
   const ortMod = ort ?? (await import("onnxruntime-web"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
-    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch { /* older runtime */ }
+    try { ortMod.env.wasm.wasmPaths = wasmPaths; } catch (error) { reportOptionalFailure(error); }
   }
 
   const resolvedDevice = device !== "auto"
@@ -378,7 +378,7 @@ export async function createDecision2Decider({
     info,
     decide: (state, questions) => queue(() => decideImpl(state, questions)),
     async dispose() {
-      try { await session.release?.(); } catch { /* optional */ }
+      try { await session.release?.(); } catch (error) { reportOptionalFailure(error); }
     },
   };
 }
