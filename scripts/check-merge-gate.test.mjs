@@ -57,6 +57,31 @@ test("a closed or conflicting pull request fails", () => {
   assert.equal(evaluatePullRequest(greenPr({ statusCheckRollup: [] })).ok, false);
 });
 
+test("a matrix job family satisfies its required check", () => {
+  const pr = greenPr({
+    statusCheckRollup: [
+      greenCheck("test (20)"),
+      greenCheck("test (22)"),
+      ...REQUIRED_CHECKS.filter((name) => name !== "test").map((name) => greenCheck(name)),
+    ],
+  });
+  const result = evaluatePullRequest(pr);
+  assert.equal(result.ok, true);
+  assert.doesNotMatch(result.lines.join("\n"), /FAIL required test/);
+});
+
+test("a failed matrix leg fails the gate even when the other leg is green", () => {
+  const pr = greenPr({
+    statusCheckRollup: [
+      greenCheck("test (20)"),
+      greenCheck("test (22)", { conclusion: "FAILURE" }),
+      ...REQUIRED_CHECKS.filter((name) => name !== "test").map((name) => greenCheck(name)),
+    ],
+  });
+  const result = evaluatePullRequest(pr);
+  assert.equal(result.ok, false);
+});
+
 test("the latest run of a check is the one evaluated", () => {
   const rollup = [
     greenCheck("test", { startedAt: "2026-01-01T00:00:00Z", conclusion: "FAILURE" }),

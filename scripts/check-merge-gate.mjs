@@ -37,6 +37,15 @@ export function latest(rollup, name) {
   return matches.sort((left, right) => timestampOf(right) - timestampOf(left))[0];
 }
 
+export function latestInFamily(rollup, name) {
+  const matches = rollup.filter((check) => {
+    const actual = check.name ?? check.context ?? "";
+    return actual === name || actual.startsWith(`${name} (`);
+  });
+  if (matches.length === 0) return null;
+  return matches.sort((left, right) => timestampOf(right) - timestampOf(left))[0];
+}
+
 export function evaluatePullRequest(pr) {
   const lines = [];
   let ok = true;
@@ -65,7 +74,7 @@ export function evaluatePullRequest(pr) {
   }
 
   for (const name of REQUIRED_CHECKS) {
-    const state = stateOf(latest(rollup, name));
+    const state = stateOf(latestInFamily(rollup, name));
     if (!GREEN.has(state)) {
       ok = false;
       lines.push(`FAIL required ${name}: ${state}`);
