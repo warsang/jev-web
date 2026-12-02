@@ -15,6 +15,7 @@ permissions:
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
+  DESLOPPIFY_CI: '1'
 
 jobs:
   health:

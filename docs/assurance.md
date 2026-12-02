@@ -60,6 +60,15 @@ scan as build and showcase tooling; the gate tooling is covered by its own polic
 tests and the demo by the regression tests that read it, but neither describes
 what the package ships.
 
+The per-dimension floors are calibrated from the Linux runner and enforced there
+(`DESLOPPIFY_CI=1`); a local run prints them but does not fail on them, because
+the local scanner's import graph and ESLint availability differ. One runner
+limitation is worth knowing: the JavaScript dependency graph only follows
+`import` statements, not `export … from` re-exports, so a module reachable only
+through a facade can be reported as orphaned on the runner. The Code quality
+floor is calibrated from that measurement; File health and Test health are the
+dimensions that catch structural and test regressions.
+
 `infra/ci/assurance-baseline.json` adds inventory floors for the surfaces that
 should not disappear quietly: properties, runtime monitors, fuzz targets and
 test files.

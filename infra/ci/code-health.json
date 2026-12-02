@@ -1,4 +1,4 @@
 {
   "_note": "Objective score recorded from the Linux `code health` job, which is the authoritative measurement. Update this file in the change that re-baselines a floor; the assurance report reads it so docs/metrics.md never shows a Windows-local score next to a CI floor.",
-  "jev-web": 89.4
+  "jev-web": 91.8
 }

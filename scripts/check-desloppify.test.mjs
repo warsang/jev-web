@@ -85,14 +85,17 @@ test("evaluateScores enforces the dimension ratchet", () => {
     dimensions: new Map([["Code quality", 69.9]]),
     dimensionFloors: new Map([["Code quality", 70]]),
   };
-  assert.match(evaluateScores([result]).join("\n"), /Code quality score 69\.9 is below its floor 70/);
+  assert.match(
+    evaluateScores([result], { enforceDimensions: true }).join("\n"),
+    /Code quality score 69\.9 is below its floor 70/,
+  );
   assert.deepEqual(
     evaluateScores([
       {
         ...result,
         dimensions: new Map([["Code quality", 72]]),
       },
-    ]),
+    ], { enforceDimensions: true }),
     [],
   );
   assert.deepEqual(

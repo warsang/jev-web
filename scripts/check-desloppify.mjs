@@ -75,7 +75,7 @@ export function parseBaseline(text) {
   return { programs, exemptions };
 }
 
-export function evaluateScores(results, { minimum = MINIMUM_SCORE } = {}) {
+export function evaluateScores(results, { minimum = MINIMUM_SCORE, enforceDimensions = false } = {}) {
   const failures = [];
   for (const { program, score, floor, dimensions = new Map(), dimensionFloors = new Map() } of results) {
     const effective = effectiveFloor(floor, minimum);
@@ -92,6 +92,7 @@ export function evaluateScores(results, { minimum = MINIMUM_SCORE } = {}) {
           "in the same commit.",
       );
     }
+    if (!enforceDimensions) continue;
     for (const [dimension, dimensionFloor] of dimensionFloors) {
       if (!dimensions.has(dimension)) continue;
       const actual = dimensions.get(dimension);
@@ -222,7 +223,11 @@ function main() {
   }
 
   if (results.length > 0) console.log(formatTable(results));
-  errors.push(...evaluateScores(results));
+  const enforceDimensions = process.env.DESLOPPIFY_CI === "1";
+  if (!enforceDimensions && results.length > 0) {
+    console.log("note: dimension floors are enforced on the Linux runner (DESLOPPIFY_CI=1)");
+  }
+  errors.push(...evaluateScores(results, { enforceDimensions }));
   if (errors.length > 0) {
     for (const error of errors) console.error(`error: ${error}`);
     return 1;
