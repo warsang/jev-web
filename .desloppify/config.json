@@ -21,7 +21,8 @@
     "demo",
     "dev",
     "tools",
-    "export"
+    "export",
+    "vite.demo.config.js"
   ],
   "ignore": [],
   "ignore_metadata": {},

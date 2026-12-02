@@ -90,5 +90,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "main": "./src/index.mjs"
 }
