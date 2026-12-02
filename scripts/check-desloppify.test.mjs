@@ -25,9 +25,27 @@ test("effectiveFloor raises a stale floor to the minimum", () => {
 
 test("parseBaseline reads programs and exemptions", () => {
   const parsed = parseBaseline(
-    baseline({ web: { path: ".", language: "javascript", floor: 84 } }, { docs: { reason: "no code" } }),
+    baseline(
+      {
+        web: {
+          path: ".",
+          language: "javascript",
+          floor: 84,
+          dimensions: { "Code quality": 70, Security: 98 },
+        },
+      },
+      { docs: { reason: "no code" } },
+    ),
   );
-  assert.deepEqual(parsed.programs.get("web"), { path: ".", language: "javascript", floor: 84 });
+  assert.deepEqual(parsed.programs.get("web"), {
+    path: ".",
+    language: "javascript",
+    floor: 84,
+    dimensions: new Map([
+      ["Code quality", 70],
+      ["Security", 98],
+    ]),
+  });
   assert.equal(parsed.exemptions.get("docs").reason, "no code");
 });
 
@@ -49,6 +67,42 @@ test("parseBaseline rejects malformed input", () => {
   assert.throws(
     () => parseBaseline(baseline({}, { docs: { reason: " " } })),
     /non-empty reason/,
+  );
+  assert.throws(
+    () =>
+      parseBaseline(
+        baseline({ web: { path: ".", language: "javascript", floor: 80, dimensions: { smell: "bad" } } }),
+      ),
+    /dimension smell floor/,
+  );
+});
+
+test("evaluateScores enforces the dimension ratchet", () => {
+  const result = {
+    program: "web",
+    score: 90,
+    floor: 88,
+    dimensions: new Map([["Code quality", 69.9]]),
+    dimensionFloors: new Map([["Code quality", 70]]),
+  };
+  assert.match(evaluateScores([result]).join("\n"), /Code quality score 69\.9 is below its floor 70/);
+  assert.deepEqual(
+    evaluateScores([
+      {
+        ...result,
+        dimensions: new Map([["Code quality", 72]]),
+      },
+    ]),
+    [],
+  );
+  assert.deepEqual(
+    evaluateScores([
+      {
+        ...result,
+        dimensions: new Map(),
+      },
+    ]),
+    [],
   );
 });
 
@@ -75,4 +129,17 @@ test("formatTable marks a drop", () => {
   ]);
   assert.match(table, /ok-app\s+91\.2\s+90\s+ok/);
   assert.match(table, /down-app\s+79\.4\s+80\s+DROP/);
+});
+
+test("formatTable includes the dimension ratchet", () => {
+  const table = formatTable([
+    {
+      program: "web",
+      score: 90,
+      floor: 88,
+      dimensions: new Map([["Code quality", 71.2]]),
+      dimensionFloors: new Map([["Code quality", 70]]),
+    },
+  ]);
+  assert.match(table, /web\s+Code quality\s+71\.2\s+70\s+ok/);
 });

@@ -41,7 +41,20 @@ export function parseBaseline(text) {
     }
     const floor = Number(entry.floor);
     effectiveFloor(floor);
-    programs.set(name, { path: entry.path, language: entry.language, floor });
+    const dimensions = new Map();
+    if (entry.dimensions !== undefined) {
+      if (entry.dimensions === null || typeof entry.dimensions !== "object" || Array.isArray(entry.dimensions)) {
+        throw new TypeError(`${name}: dimensions must be an object`);
+      }
+      for (const [dimension, recorded] of Object.entries(entry.dimensions)) {
+        const dimensionFloor = Number(recorded);
+        if (!Number.isFinite(dimensionFloor)) {
+          throw new TypeError(`${name}: dimension ${dimension} floor must be a finite number`);
+        }
+        dimensions.set(dimension, dimensionFloor);
+      }
+    }
+    programs.set(name, { path: entry.path, language: entry.language, floor, dimensions });
   }
   const exemptions = new Map();
   const exempt = payload._exemptions;
@@ -64,13 +77,11 @@ export function parseBaseline(text) {
 
 export function evaluateScores(results, { minimum = MINIMUM_SCORE } = {}) {
   const failures = [];
-  for (const { program, score, floor } of results) {
+  for (const { program, score, floor, dimensions = new Map(), dimensionFloors = new Map() } of results) {
     const effective = effectiveFloor(floor, minimum);
     if (!Number.isFinite(score)) {
       failures.push(`${program}: no numeric objective score`);
-      continue;
-    }
-    if (score < effective) {
+    } else if (score < effective) {
       const rule =
         effective > floor
           ? `below the ${minimum}-point minimum (recorded floor ${floor})`
@@ -80,6 +91,16 @@ export function evaluateScores(results, { minimum = MINIMUM_SCORE } = {}) {
           "the code-health baseline. Fix what the change added, or re-baseline deliberately " +
           "in the same commit.",
       );
+    }
+    for (const [dimension, dimensionFloor] of dimensionFloors) {
+      if (!dimensions.has(dimension)) continue;
+      const actual = dimensions.get(dimension);
+      if (actual < dimensionFloor) {
+        failures.push(
+          `${program}: ${dimension} score ${actual.toFixed(1)} is below its floor ` +
+            `${dimensionFloor}; the dimension ratchet only moves up.`,
+        );
+      }
     }
   }
   return failures;
@@ -95,6 +116,30 @@ export function formatTable(results) {
         score >= effective ? "ok" : "DROP"
       }`,
     );
+  }
+  const dimensionRows = results.flatMap(({ program, dimensions = new Map(), dimensionFloors = new Map() }) =>
+    [...dimensionFloors].map(([dimension, floor]) => ({
+      program,
+      dimension,
+      actual: dimensions.get(dimension),
+      floor,
+    })),
+  );
+  if (dimensionRows.length > 0) {
+    const programPad = Math.max(7, ...dimensionRows.map(({ program }) => program.length));
+    const dimensionPad = Math.max(9, ...dimensionRows.map(({ dimension }) => dimension.length));
+    lines.push("");
+    lines.push(`${"program".padEnd(programPad)}  ${"dimension".padEnd(dimensionPad)}  score  floor`);
+    for (const { program, dimension, actual, floor } of dimensionRows) {
+      const measured = Number.isFinite(actual) ? actual : null;
+      lines.push(
+        `${program.padEnd(programPad)}  ${dimension.padEnd(dimensionPad)}  ${
+          measured === null ? "n/a  " : measured.toFixed(1).padStart(5)
+        }  ${String(floor).padStart(5)}  ${
+          measured === null ? "n/a" : measured >= floor ? "ok" : "DROP"
+        }`,
+      );
+    }
   }
   return lines.join("\n");
 }
@@ -123,7 +168,13 @@ function scoreOf(program, root) {
   if (!Number.isFinite(score) || scans < 1) {
     throw new Error("no completed scan in state; refusing to score a stale snapshot");
   }
-  return score;
+  const dimensions = new Map();
+  for (const [name, value] of Object.entries(parsed.dimension_scores ?? {})) {
+    if (!value || !(Number(value.checks) > 0)) continue;
+    const measured = Number(value.score);
+    if (Number.isFinite(measured)) dimensions.set(name, measured);
+  }
+  return { score, dimensions };
 }
 
 function main() {
@@ -157,7 +208,14 @@ function main() {
       continue;
     }
     try {
-      results.push({ program: name, score: scoreOf(program, root), floor: program.floor });
+      const measured = scoreOf(program, root);
+      results.push({
+        program: name,
+        score: measured.score,
+        floor: program.floor,
+        dimensions: measured.dimensions,
+        dimensionFloors: program.dimensions,
+      });
     } catch (error) {
       errors.push(`${name}: ${error.message}`);
     }

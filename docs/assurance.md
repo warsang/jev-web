@@ -34,14 +34,18 @@ npx stryker run --since origin/main
 
 Two numbers are scored, and both are ratchets.
 
+- **Code health** is desloppify's objective score, the mechanical part of its
+  score that does not depend on a subjective review. The floor lives in
+  `infra/ci/desloppify-baseline.json` with the same 80-point minimum. Each
+  dimension — Code quality, Security, File health and Test health — carries its
+  own floor at the Linux measurement minus about two points, so a change cannot
+  trade one dimension against another. A dimension the local scanner does not
+  measure is skipped locally and enforced on the runner.
 - **Coverage** is the score that `docs/metrics.md` leads with. c8 runs every
   test file under `test/` and every property file under `spec/properties/`, with
   `DIAG_RUNTIME_MONITORS=1`, and measures all of `src/` including files no test
   imports. Each metric has a floor in `infra/ci/coverage-baseline.json`. The
   checker also enforces a minimum of 80 whatever a stale floor says.
-- **Code health** is desloppify's objective score, the mechanical part of its
-  score that does not depend on a subjective review. The floor lives in
-  `infra/ci/desloppify-baseline.json` with the same 80-point minimum.
 
 Floors are whole points with one to two points of headroom below the measured
 value. Raise a floor in the change that genuinely improves the score. Lower one
