@@ -1,11 +1,18 @@
 node_modules/
-.desloppify/
 dist/
 dist-dev/
 dist-demo/
 reports/
 .stryker-tmp/
 coverage/
+.desloppify/state-*.json
+.desloppify/*.lock
+.desloppify/query.json
+.desloppify/plan.json
+.desloppify/*.bak
+.desloppify/review_packet*.json
+.desloppify/review_packets/
+.desloppify/subagents/
 *.log
 .DS_Store
 
