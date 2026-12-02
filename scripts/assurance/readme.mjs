@@ -34,10 +34,6 @@ export function render(snapshot, root = process.cwd()) {
   const coverageFloors = readJson(root, "infra/ci/coverage-baseline.json");
   const assurance = readJson(root, "infra/ci/assurance-baseline.json");
   const desloppify = readJson(root, "infra/ci/desloppify-baseline.json");
-  const healthFloor = Math.max(
-    Number(Object.values(desloppify.programs ?? {})[0]?.floor) || 80,
-    80,
-  );
   const inventory = assurance.inventory ?? {};
   const rows = [];
 
@@ -51,8 +47,19 @@ export function render(snapshot, root = process.cwd()) {
       Number.isFinite(actual) ? verdict(actual, floor) : "not measured",
     ]);
   }
-  const health = snapshot.codeHealth;
-  rows.push(["Code health (objective)", health === null ? "not measured" : health.toFixed(1), String(healthFloor), health === null ? "not measured" : verdict(health, healthFloor)]);
+  const health = snapshot.codeHealth ?? {};
+  for (const [program, score] of Object.entries(health)) {
+    const floor = Math.max(Number(desloppify.programs?.[program]?.floor) || 80, 80);
+    rows.push([
+      `Code health (${program})`,
+      Number(score).toFixed(1),
+      String(floor),
+      verdict(Number(score), floor),
+    ]);
+  }
+  if (Object.keys(health).length === 0) {
+    rows.push(["Code health (objective)", "not measured", "80", "not measured"]);
+  }
   for (const name of ["properties", "monitors", "fuzzTargets", "testFiles"]) {
     const actual = Number(snapshot.inventory[name]);
     const floor = Number(inventory[name]) || 0;

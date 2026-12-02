@@ -46,7 +46,11 @@ function main() {
     console.log(`${name.padEnd(12)}  ${String(value).padStart(4)}  floor ${String(assurance.inventory?.[name] ?? 0)}`);
   }
   if (snapshot.codeHealth !== null) {
-    console.log(`${"code health".padEnd(12)}  ${snapshot.codeHealth.toFixed(1).padStart(4)}  (desloppify objective, see code health job)`);
+    for (const [program, score] of Object.entries(snapshot.codeHealth ?? {})) {
+      console.log(
+        `${program.padEnd(20)}  ${Number(score).toFixed(1).padStart(4)}  (desloppify objective, see code health job)`,
+      );
+    }
   }
 
   if (failures.length > 0) {

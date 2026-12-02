@@ -24,14 +24,24 @@ function commitOf(root) {
   return String(result.stdout).trim();
 }
 
-function desloppifyScore(root) {
+function desloppifyScores(root) {
+  const recorded = join(root, "infra", "ci", "code-health.json");
+  if (existsSync(recorded)) {
+    const payload = readJson(recorded);
+    return Object.fromEntries(
+      Object.entries(payload).filter(([, value]) => Number.isFinite(Number(value))),
+    );
+  }
+  const scores = {};
   for (const language of ["javascript", "typescript", "python"]) {
     const path = join(root, ".desloppify", `state-${language}.json`);
     if (!existsSync(path)) continue;
     const state = readJson(path);
-    if (Number.isFinite(Number(state.objective_score))) return Number(state.objective_score);
+    if (Number.isFinite(Number(state.objective_score))) {
+      scores[language] = Number(state.objective_score);
+    }
   }
-  return null;
+  return scores;
 }
 
 export function collect(root = process.cwd()) {
@@ -49,7 +59,7 @@ export function collect(root = process.cwd()) {
       fuzzTargets: TARGETS.length,
       testFiles: testFileCount(root),
     },
-    codeHealth: desloppifyScore(root),
+    codeHealth: desloppifyScores(root),
   };
 }
 
