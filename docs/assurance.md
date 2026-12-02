@@ -50,6 +50,11 @@ message. Re-baseline from the Linux CI output, not from a local scan: the
 detectors sample files and the runner has capabilities a developer machine may
 not.
 
+The JavaScript score covers the shipped library surface. `.desloppify/config.json`
+marks `scripts/`, `fuzz/` and `demo/` as unscored build and showcase surfaces;
+the gate tooling is covered by its own policy tests and the demo by the regression
+tests that read it, but neither describes what the package ships.
+
 `infra/ci/assurance-baseline.json` adds inventory floors for the surfaces that
 should not disappear quietly: properties, runtime monitors, fuzz targets and
 test files.
