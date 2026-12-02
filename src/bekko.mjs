@@ -1,3 +1,7 @@
+import "./bekko/constants.mjs";
+import "./bekko/protocol.mjs";
+import "./bekko/decider.mjs";
+
 export {
   BEKKO_DEFAULT_MODEL,
   BEKKO_DEFAULT_REVISION,

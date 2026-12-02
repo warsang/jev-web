@@ -1,3 +1,7 @@
+import "./kev/constants.mjs";
+import "./kev/protocol.mjs";
+import "./kev/decider.mjs";
+
 export {
   KEV_DEFAULT_MODEL,
   KEV_DEFAULT_REVISION,

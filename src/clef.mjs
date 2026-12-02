@@ -1,3 +1,7 @@
+import "./clef/constants.mjs";
+import "./clef/protocol.mjs";
+import "./clef/decider.mjs";
+
 export {
   CLEF_DEFAULT_MODEL,
   CLEF_DEFAULT_REVISION,

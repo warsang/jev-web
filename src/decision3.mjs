@@ -1,3 +1,9 @@
+import "./decision3/constants.mjs";
+import "./decision3/protocol.mjs";
+import "./decision3/answers.mjs";
+import "./decision3/batch.mjs";
+import "./decision3/decider.mjs";
+
 export {
   DECISION3_DEFAULT_MODEL,
   DECISION3_DEFAULT_REVISION,
