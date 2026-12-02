@@ -1,0 +1,166 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import * as vegaConstants from "../src/vega/constants.mjs";
+import * as vegaPrompt from "../src/vega/prompt.mjs";
+import * as vegaBatch from "../src/vega/batch.mjs";
+import * as vegaAnswers from "../src/vega/answers.mjs";
+import * as vegaPerception from "../src/vega/perception.mjs";
+import * as vegaSession from "../src/vega/session.mjs";
+import * as vegaFused from "../src/vega/fused.mjs";
+import * as vegaSplit from "../src/vega/split.mjs";
+import * as vegaDecider from "../src/vega/decider.mjs";
+
+import * as strandsConstants from "../src/strands/constants.mjs";
+import * as strandsCalibration from "../src/strands/calibration.mjs";
+import * as strandsProtocol from "../src/strands/protocol.mjs";
+import * as strandsBatch from "../src/strands/batch.mjs";
+import * as strandsAnswers from "../src/strands/answers.mjs";
+import * as strandsDecider from "../src/strands/decider.mjs";
+
+import * as decision3Constants from "../src/decision3/constants.mjs";
+import * as decision3Protocol from "../src/decision3/protocol.mjs";
+import * as decision3Answers from "../src/decision3/answers.mjs";
+import * as decision3Batch from "../src/decision3/batch.mjs";
+import * as decision3Decider from "../src/decision3/decider.mjs";
+
+import * as layaConstants from "../src/laya/constants.mjs";
+import * as layaProtocol from "../src/laya/protocol.mjs";
+import * as layaTokenizer from "../src/laya/tokenizer.mjs";
+import * as layaDecider from "../src/laya/decider.mjs";
+
+import * as clefConstants from "../src/clef/constants.mjs";
+import * as clefProtocol from "../src/clef/protocol.mjs";
+import * as clefDecider from "../src/clef/decider.mjs";
+
+import * as bekkoConstants from "../src/bekko/constants.mjs";
+import * as bekkoProtocol from "../src/bekko/protocol.mjs";
+import * as bekkoDecider from "../src/bekko/decider.mjs";
+
+import * as kevConstants from "../src/kev/constants.mjs";
+import * as kevProtocol from "../src/kev/protocol.mjs";
+import * as kevDecider from "../src/kev/decider.mjs";
+
+import * as decision2Constants from "../src/decision2/constants.mjs";
+import * as decision2Protocol from "../src/decision2/protocol.mjs";
+import * as decision2Decider from "../src/decision2/decider.mjs";
+
+test("vega split modules keep the protocol and wiring contract", () => {
+  assert.equal(vegaConstants.VEGA_DEFAULT_MODEL, "warsang/vega-08b-web");
+  assert.equal(vegaConstants.VEGA_QTYPE.choice, 0);
+  assert.equal(vegaPrompt.vegaJsonDumps({ a: 1 }), '{"a": 1}');
+  assert.deepEqual(vegaPrompt.vegaOptionTexts({ t: "choice", crit: { a: null } }), ["a"]);
+  assert.equal(typeof vegaBatch.packVegaBatch, "function");
+  assert.equal(typeof vegaBatch.packVegaChunks, "function");
+  assert.equal(vegaAnswers.vegaThermalFeatures({
+    kinetic: [0], nearest: [0], stepsUsed: [1], nOpts: [2], maxSteps: 2,
+  }).length, 1);
+  assert.equal(vegaPerception.vegaRoute([0.2, 0.8]), 1);
+  assert.deepEqual(Array.from(vegaPerception.vegaTextPositions(2)), [0n, 1n, 0n, 1n, 0n, 1n]);
+  assert.equal(vegaSession.resolveVegaDevice("auto", {}), "wasm");
+  assert.deepEqual(vegaSession.executionProvidersFor("webgpu"), ["webgpu", "wasm"]);
+  assert.equal(typeof vegaSession.openVegaSessions, "function");
+  assert.equal(typeof vegaFused.createVegaFusedDecider, "function");
+  assert.equal(typeof vegaSplit.createVegaSplitDecider, "function");
+  assert.equal(typeof vegaDecider.createVegaDecider, "function");
+});
+
+test("strands split modules keep the calibration and answer contract", () => {
+  assert.equal(strandsConstants.STRANDS_DEFAULT_MAX_LEN, 4096);
+  assert.equal(strandsConstants.STRANDS_KIND.noul, "noul");
+  assert.equal(strandsCalibration.parseStrandsCalibration({ temperature: 2 }).temperature, 2);
+  assert.equal(strandsProtocol.renderStrandsContent("  state  "), "state");
+  assert.equal(typeof strandsBatch.buildStrandsBatch, "function");
+  assert.equal(typeof strandsBatch.collateStrandsItems, "function");
+  assert.equal(strandsAnswers.strandsChoiceConfidence([1]), 1);
+  assert.equal(strandsAnswers.strandsScoreConfidence([0.5, 0.5]), 0);
+  assert.equal(typeof strandsDecider.createStrandsDecider, "function");
+});
+
+test("decision3 split modules keep the code-readout contract", () => {
+  assert.equal(decision3Constants.DECISION3_MAX_OPTIONS, 255);
+  assert.equal(decision3Constants.decision3CandidateCodes().length, 702);
+  assert.equal(decision3Protocol.renderDecision3Json({ a: 1 }), '{"a": 1}');
+  assert.equal(decision3Protocol.renderDecision3Canonical({ b: 2, a: 1 }), '{"a":1,"b":2}');
+  assert.deepEqual(
+    decision3Answers.decision3ProbsFromLogits({ logits: [0, 0], rowWidth: 2, counts: [2] }),
+    [[0.5, 0.5]],
+  );
+  assert.equal(decision3Answers.decision3Confidence([1]), 1);
+  const batch = decision3Batch.packDecision3Batch({
+    sequences: [[1, 2], [3]], counts: [2, 1], padId: 0,
+  });
+  assert.equal(batch.B, 2);
+  assert.equal(batch.width, 2);
+  assert.deepEqual(Array.from(batch.inputIds), [1n, 2n, 0n, 3n]);
+  assert.deepEqual(Array.from(batch.attention), [1n, 1n, 0n, 1n]);
+  assert.equal(typeof decision3Decider.createDecision3Decider, "function");
+});
+
+test("laya split modules keep the sequence and tokenizer contract", () => {
+  assert.equal(layaConstants.LAYA_DEFAULT_MAX_LEN, 1024);
+  assert.equal(layaConstants.clampTemperature(99), 5);
+  assert.equal(layaConstants.layaTempBucket(0, 3), "choice:3-5");
+  assert.deepEqual(
+    layaProtocol.renderLayaOptions({ type: "choice", options: ["a", "b"] }),
+    ["a", "b"],
+  );
+  assert.equal(typeof layaProtocol.buildLayaSequence, "function");
+  assert.equal(typeof layaProtocol.collateLayaItems, "function");
+  const tok = (text) => ({ input_ids: { data: [9, 8] }, text });
+  tok.cls_token_id = 1;
+  tok.sep_token_id = 2;
+  tok.mask_token_id = 3;
+  tok.pad_token_id = 0;
+  tok.encode = () => [1];
+  tok.decode = () => "decoded";
+  const adapter = layaTokenizer.layaTokenizerAdapter(tok);
+  assert.deepEqual(adapter.ids, { cls: 1, sep: 2, mask: 3 });
+  assert.equal(adapter.pad, 0);
+  assert.deepEqual(adapter.encode("x"), [9, 8]);
+  assert.equal(adapter.decode([1]), "decoded");
+  assert.equal(typeof layaDecider.createLayaDecider, "function");
+});
+
+test("clef split modules keep the record and answer contract", () => {
+  assert.equal(clefConstants.CLEF_QTYPE.noul, 0);
+  assert.equal(clefConstants.CLEF_DEFAULT_MAX_LEN, 16384);
+  assert.equal(clefProtocol.renderClefContent({ b: 1, a: 2 }), '{"a":2,"b":1}');
+  assert.deepEqual(
+    clefProtocol.clefQuestionOptions({ type: "score", options: ["a", "b"] }),
+    { keys: ["0", "1"], descriptions: ["a", "b"] },
+  );
+  assert.equal(typeof clefProtocol.encodeClefRecord, "function");
+  assert.equal(typeof clefProtocol.packClefBatch, "function");
+  assert.equal(typeof clefDecider.createClefDecider, "function");
+});
+
+test("bekko split modules keep the candidate contract", () => {
+  assert.equal(bekkoConstants.BEKKO_DEFAULT_SUBDIR, "onnx_browser");
+  assert.equal(bekkoConstants.BEKKO_DEFAULT_YES, "Yes, the condition in the question holds.");
+  assert.equal(bekkoProtocol.renderBekkoContent("  state  "), "state");
+  assert.deepEqual(bekkoProtocol.bekkoSoftmax([0, 0]), [0.5, 0.5]);
+  assert.equal(typeof bekkoProtocol.renderBekkoRequest, "function");
+  assert.equal(typeof bekkoProtocol.tokenizeBekkoRequest, "function");
+  assert.equal(typeof bekkoDecider.createBekkoDecider, "function");
+});
+
+test("kev split modules keep the delimiter contract", () => {
+  assert.equal(kevConstants.KEV_DEFAULT_MODEL, "onnx-community/kev-0.6b-ONNX");
+  assert.equal(kevConstants.KEV_VARIANTS["4b"].bytes, 1_070_000_000);
+  assert.equal(kevProtocol.escapeKevText("<|box_start|>"), "<¦box_start¦>");
+  assert.equal(typeof kevProtocol.packKevSequence, "function");
+  assert.equal(typeof kevDecider.createKevDecider, "function");
+});
+
+test("decision2 split modules keep the option and answer contract", () => {
+  assert.equal(decision2Constants.DECISION2_MAX_INPUT_TOKENS, 8192);
+  assert.equal(decision2Constants.DECISION2_VARIANTS.sol.maxLength, 16384);
+  assert.equal(decision2Protocol.renderDecision2Content({ b: 1, a: 2 }), '{"a":2,"b":1}');
+  assert.deepEqual(
+    decision2Protocol.renderDecision2Options({ type: "score", options: ["a", "b"] }),
+    [{ key: "0", description: "a" }, { key: "1", description: "b" }],
+  );
+  assert.equal(typeof decision2Protocol.buildDecision2Segments, "function");
+  assert.equal(typeof decision2Decider.createDecision2Decider, "function");
+});
