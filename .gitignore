@@ -6,6 +6,7 @@ reports/
 .stryker-tmp/
 coverage/
 .desloppify/state-*.json
+.desloppify/progression.jsonl
 .desloppify/*.lock
 .desloppify/query.json
 .desloppify/plan.json
