@@ -42,4 +42,5 @@ jobs:
           desloppify --lang javascript show test_coverage --status open | head -80
           desloppify --lang javascript show structural --status open | head -60
           desloppify --lang javascript show smells --status open | head -60
+          node -e "const s=require('./.desloppify/state-javascript.json'); for (const w of Object.values(s.work_items)) { const d=w.detail||{}; console.log(w.detector + ' | ' + w.file + ':' + (d.line || d.lines || '') + ' | ' + w.summary); }"
       - run: node scripts/check-desloppify.mjs
