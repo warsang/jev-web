@@ -27,3 +27,4 @@ export/**/ckpt/
 export/**/merged/
 __pycache__
 TWEET.txt
+scorecard.png
