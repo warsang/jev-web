@@ -5,7 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { now, hfUrl, argmax, createSerialQueue } from "../src/util.mjs";
+import {
+  now, hfUrl, argmax, createSerialQueue,
+  reportOptionalFailure, setOptionalFailureHook,
+} from "../src/util.mjs";
 
 test("now() returns a number", () => {
   assert.equal(typeof now(), "number");
@@ -73,6 +76,28 @@ test("a rejected task does not wedge the queue", async () => {
   const next = queue(async () => "ok");
   await assert.rejects(failed, /boom/);
   assert.equal(await next, "ok");
+});
+
+test("optional failures are silent by default and forwarded while a hook is installed", () => {
+  const seen = [];
+  reportOptionalFailure(new Error("ignored"));
+  const restore = setOptionalFailureHook({ listener: (error) => seen.push(error) });
+  reportOptionalFailure(new Error("boom"));
+  restore();
+  reportOptionalFailure(new Error("ignored again"));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].message, "boom");
+});
+
+test("optional failure reporting falls back to console.debug without a listener", () => {
+  const original = console.debug;
+  const seen = [];
+  console.debug = (error) => seen.push(error);
+  const restore = setOptionalFailureHook({});
+  reportOptionalFailure("diagnostic");
+  restore();
+  console.debug = original;
+  assert.deepEqual(seen, ["diagnostic"]);
 });
 
 test("idle() resolves once every queued task (and its failure) settled", async () => {

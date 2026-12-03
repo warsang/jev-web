@@ -92,7 +92,6 @@ test("packKevSequence lays out state + branches and tracks </opt> positions", ()
     }
   }
   // criteria description is baked into the choice option text
-  const text = tokens.map(String).join(",");
   assert.ok(tokens.includes(DELIM_IDS["<|fim_suffix|>"]), "each branch ends with <decide>");
 });
 

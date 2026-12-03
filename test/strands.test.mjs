@@ -23,10 +23,8 @@ import {
   STRANDS_TEMPERATURE,
   STRANDS_ORDINAL_SMOOTHING,
   STRANDS_DEFAULT_MAX_LEN,
-  STRANDS_CONFIG_FILES,
   STRANDS_VARIANTS,
   STRANDS_DEFAULT_MODEL,
-  STRANDS_DEFAULT_REVISION,
 } from "../src/strands.mjs";
 import { softmaxWithTemperature } from "../src/answers.mjs";
 

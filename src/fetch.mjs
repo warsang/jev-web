@@ -16,6 +16,8 @@
  * were born in laya.mjs and are re-exported there for compatibility.
  */
 
+import { reportOptionalFailure } from "./util.mjs";
+
 export const MODEL_CACHE = "kf-models-v1";
 
 export class HttpError extends Error {
@@ -78,8 +80,8 @@ export async function fetchCachedBytes(url, {
         onProgress?.({ phase: "cache", file: String(url).split("/").pop(), loaded: data.length, total: data.length });
         return data;
       }
-    } catch {
-      /* cache read failed — fall through to the network */
+    } catch (error) {
+      reportOptionalFailure(error);
     }
   }
   const res = await fetchImpl(url);
@@ -90,8 +92,8 @@ export async function fetchCachedBytes(url, {
       await store.put(url, new Response(data, {
         headers: { "content-type": "application/octet-stream", "content-length": String(data.length) },
       }));
-    } catch {
-      /* quota exceeded / private mode — caching is best-effort */
+    } catch (error) {
+      reportOptionalFailure(error);
     }
   }
   return data;
@@ -235,7 +237,9 @@ export async function fetchOnnxExternalData(url, { fetchImpl = fetch, onProgress
   if (store && !force) {
     try {
       if (await store.match(marker)) return null;
-    } catch { /* marker read is best-effort */ }
+    } catch (error) {
+      reportOptionalFailure(error);
+    }
   }
   let absent = false;
   let uncertain = false;
@@ -262,7 +266,9 @@ export async function fetchOnnxExternalData(url, { fetchImpl = fetch, onProgress
   if (store && absent && !uncertain) {
     try {
       await store.put(marker, new Response("1", { headers: { "content-type": "text/plain" } }));
-    } catch { /* best-effort */ }
+    } catch (error) {
+      reportOptionalFailure(error);
+    }
   }
   return null;
 }

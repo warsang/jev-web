@@ -40,6 +40,11 @@ export async function detectWebGPU(scope = globalThis) {
 // (open_jev_config.json), else fall back to the published reference values.
 // The read goes through the Cache API, so an offline reload keeps working.
 export async function loadModelConfig({ model = DEFAULT_MODEL, revision = DEFAULT_REVISION, fetchImpl = fetch } = {}) {
+  const positive = (value, fallback) => {
+    if (value === null || value === undefined || value === "") return fallback;
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : fallback;
+  };
   const fallback = {
     temperature: DEFAULT_TEMPERATURE,
     markers: [...DEFAULT_MARKERS],
@@ -53,10 +58,10 @@ export async function loadModelConfig({ model = DEFAULT_MODEL, revision = DEFAUL
     const cfg = await fetchCachedJson(url, { fetchImpl, nullOn404: true });
     if (!cfg) return fallback;
     return {
-      temperature: Number.isFinite(Number(cfg.temperature)) ? Number(cfg.temperature) : fallback.temperature,
+      temperature: positive(cfg.temperature, fallback.temperature),
       markers: Array.isArray(cfg.markers) && cfg.markers.length === 3 ? cfg.markers.map(String) : fallback.markers,
-      maxStateTokens: Number.isFinite(Number(cfg.max_state_tokens)) ? Number(cfg.max_state_tokens) : fallback.maxStateTokens,
-      maxLen: Number.isFinite(Number(cfg.max_len)) ? Number(cfg.max_len) : fallback.maxLen,
+      maxStateTokens: positive(cfg.max_state_tokens, fallback.maxStateTokens),
+      maxLen: positive(cfg.max_len, fallback.maxLen),
       pool: typeof cfg.pool === "string" ? cfg.pool : fallback.pool,
       source: "model",
     };

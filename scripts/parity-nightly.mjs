@@ -199,7 +199,7 @@ async function readBaselines(file) {
   try {
     data = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`${file} is not valid JSON (${error.message})`);
+    throw new Error(`${file} is not valid JSON (${error.message})`, { cause: error });
   }
   if (data?.schema !== BASELINE_SCHEMA) {
     throw new Error(

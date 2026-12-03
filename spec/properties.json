@@ -1,0 +1,148 @@
+{
+  "properties": [
+    {
+      "id": "P-01",
+      "statement": "softmax returns a finite probability distribution",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-02",
+      "statement": "lower temperature sharpens the maximum of a softmax",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-03",
+      "statement": "softmax is invariant under a uniform shift of its logits",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-04",
+      "statement": "softmax preserves the argmax of its logits",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-05",
+      "statement": "every answer carries a probability distribution that sums to one",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-06",
+      "statement": "a choice answer is the option with the highest probability",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-07",
+      "statement": "a score answer stays inside the ordered level range",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-08",
+      "statement": "a noul answer is the yes probability of a two-option distribution",
+      "module": "src/answers.mjs",
+      "test": "spec/properties/answers.property.test.mjs"
+    },
+    {
+      "id": "P-09",
+      "statement": "normalization is deterministic and keeps question order",
+      "module": "src/questions.mjs",
+      "test": "spec/properties/questions.property.test.mjs"
+    },
+    {
+      "id": "P-10",
+      "statement": "normalized questions stay inside the declared type bounds",
+      "module": "src/questions.mjs",
+      "test": "spec/properties/questions.property.test.mjs"
+    },
+    {
+      "id": "P-11",
+      "statement": "normalization applies the yes/no default to noul questions without options",
+      "module": "src/questions.mjs",
+      "test": "spec/properties/questions.property.test.mjs"
+    },
+    {
+      "id": "P-12",
+      "statement": "decision layout bookkeeping matches the emitted token sequence",
+      "module": "src/encode.mjs",
+      "test": "spec/properties/encode.property.test.mjs"
+    },
+    {
+      "id": "P-13",
+      "statement": "option groups address every pair slot exactly once",
+      "module": "src/encode.mjs",
+      "test": "spec/properties/encode.property.test.mjs"
+    },
+    {
+      "id": "P-14",
+      "statement": "buildDecisionInput truncates only the state and reports it",
+      "module": "src/encode.mjs",
+      "test": "spec/properties/encode.property.test.mjs"
+    },
+    {
+      "id": "P-15",
+      "statement": "buildDecisionInput throws DecisionInputTooLongError exactly over maxLen",
+      "module": "src/encode.mjs",
+      "test": "spec/properties/encode.property.test.mjs"
+    },
+    {
+      "id": "P-16",
+      "statement": "typed markers must encode to exactly one token id",
+      "module": "src/encode.mjs",
+      "test": "spec/properties/encode.property.test.mjs"
+    },
+    {
+      "id": "P-17",
+      "statement": "hfUrl drops empty path parts and includes a revision only when set",
+      "module": "src/util.mjs",
+      "test": "spec/properties/util.property.test.mjs"
+    },
+    {
+      "id": "P-18",
+      "statement": "argmax returns the first maximum or -1 for an empty input",
+      "module": "src/util.mjs",
+      "test": "spec/properties/util.property.test.mjs"
+    },
+    {
+      "id": "P-19",
+      "statement": "the serial queue never overlaps tasks and preserves submission order",
+      "module": "src/util.mjs",
+      "test": "spec/properties/util.property.test.mjs"
+    },
+    {
+      "id": "P-20",
+      "statement": "a rejected task does not wedge the serial queue",
+      "module": "src/util.mjs",
+      "test": "spec/properties/util.property.test.mjs"
+    },
+    {
+      "id": "P-21",
+      "statement": "device and dtype resolution follow the backend default",
+      "module": "src/config.mjs",
+      "test": "spec/properties/util.property.test.mjs"
+    },
+    {
+      "id": "P-22",
+      "statement": "the nine built-in decision families are registered",
+      "module": "src/registry.mjs",
+      "test": "spec/properties/registry.property.test.mjs"
+    },
+    {
+      "id": "P-23",
+      "statement": "runtime creation falls back in order and reports every failure",
+      "module": "src/registry.mjs",
+      "test": "spec/properties/registry.property.test.mjs"
+    },
+    {
+      "id": "P-24",
+      "statement": "registration rejects a descriptor without a create function",
+      "module": "src/registry.mjs",
+      "test": "spec/properties/registry.property.test.mjs"
+    }
+  ]
+}

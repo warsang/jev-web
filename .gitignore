@@ -2,6 +2,18 @@ node_modules/
 dist/
 dist-dev/
 dist-demo/
+reports/
+.stryker-tmp/
+coverage/
+.desloppify/state-*.json
+.desloppify/progression.jsonl
+.desloppify/*.lock
+.desloppify/query.json
+.desloppify/plan.json
+.desloppify/*.bak
+.desloppify/review_packet*.json
+.desloppify/review_packets/
+.desloppify/subagents/
 *.log
 .DS_Store
 
@@ -15,3 +27,4 @@ export/**/ckpt/
 export/**/merged/
 __pycache__
 TWEET.txt
+scorecard.png

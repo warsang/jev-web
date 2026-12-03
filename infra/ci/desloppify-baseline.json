@@ -1,0 +1,17 @@
+{
+  "_note": "Objective (mechanical) desloppify score floors for each scored program, enforced by scripts/check-desloppify.mjs on every pull request and push to main. The objective score is the part of desloppify's score CI can measure honestly: the ci profile skips the subjective review phases. Two rules, and the stricter one wins: a merge must not lower a program's score (the floor below), and no program may sit below 80 (MINIMUM_SCORE in the checker, whatever a stale floor says). Floors are whole points, measured on the Linux CI runner, with one to three points of headroom below the runner measurement. Raise a floor freely when a change genuinely improves a program; lower one only deliberately, in the commit that accepts the debt, with the reason in the message. Programs that cannot be scored in CI are listed under _exemptions with a reason.",
+  "programs": {
+    "jev-web": {
+      "path": ".",
+      "language": "javascript",
+      "floor": 89,
+      "dimensions": {
+        "Code quality": 41,
+        "Security": 98,
+        "File health": 98,
+        "Test health": 98
+      }
+    }
+  },
+  "_exemptions": {}
+}

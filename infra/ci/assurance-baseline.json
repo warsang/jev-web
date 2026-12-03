@@ -1,0 +1,9 @@
+{
+  "_note": "Inventory floors, enforced by npm run assurance:check on every pull request. Each count is the number of surfaces that must keep existing: formal properties and runtime monitors cannot be deleted without the manifest check failing, and these floors stop a fuzz target or a test file from disappearing quietly. Raise a floor when the change adds a surface; lower one only deliberately, in the commit that accepts the debt, with the reason in the message.",
+  "inventory": {
+    "properties": 24,
+    "monitors": 5,
+    "fuzzTargets": 4,
+    "testFiles": 27
+  }
+}

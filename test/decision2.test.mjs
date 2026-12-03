@@ -6,11 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  renderDecision2Content,
   renderDecision2Options,
   buildDecision2Segments,
   tokenizeDecision2Segments,
-  decision2Softmax,
   decision2AnswerFromLogits,
   createDecision2Decider,
   DECISION2_DEFAULT_MODEL,

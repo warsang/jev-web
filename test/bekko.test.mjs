@@ -122,7 +122,6 @@ test("collateBekkoDocs builds the five model feeds", () => {
   assert.equal(feeds.owners.dims[0], 2);
   assert.ok([...feeds.owners.data].every((v) => v === 0n), "every doc owned by prefix 0");
   // padding uses the manifest pad token where the mask is 0
-  const w = feeds.doc_ids.dims[1];
   feeds.doc_ids.data.forEach((v, idx) => {
     if (feeds.doc_mask.data[idx] === 0) assert.equal(v, BigInt(MANIFEST.pad_token_id));
   });
