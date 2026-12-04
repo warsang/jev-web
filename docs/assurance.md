@@ -56,6 +56,25 @@ Neither layer needs a JVM. Both are plain Node scripts with their own tests
 (`npm run test:gates`), so they run in the same second as the rest of the static
 checks.
 
+## API contract and the decision queue
+
+`spec/api-contract.json` is the published surface: every package.json subpath
+with its module and its export names. `npm run api:check` imports each entrypoint
+and diffs it both ways — a name the contract lists must exist at runtime, and a
+runtime export must be in the contract. Regenerate after an intentional API
+change with `npm run api:check -- --write`; the diff is then reviewable in the
+PR. The contract currently covers 1 entrypoint and 190 exports, and
+`npm run typecheck` still checks the hand-written `index.d.ts` against it.
+
+`spec/state-machine.json` models the decision queue, the one place this package
+has real concurrency. `npm run state:check` validates the table structurally
+(no terminal state with outgoing transitions, no unreachable state, no
+ambiguous `state --event-->` pair without a guard, no orphan event) and then runs
+`spec/machines/decision-queue.driver.mjs`, which drives the real
+`createSerialQueue` and asserts every observed transition is declared. A driver
+observes only the paths it walks; the table is the claim, and the driver is
+evidence for part of it.
+
 ## Comments
 
 Every comment is an error (`local/no-comments` in `scripts/eslint-local-rules.mjs`).
