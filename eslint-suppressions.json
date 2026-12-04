@@ -1,0 +1,152 @@
+{
+  "scripts/check-api-exports.mjs": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "scripts/check-tokenizer.mjs": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "scripts/parity-nightly.mjs": {
+    "local/no-comments": {
+      "count": 51
+    }
+  },
+  "scripts/smoke-decide.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "scripts/validate-strands-tokenization.mjs": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/answers.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/config.mjs": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "src/encode.mjs": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "src/fetch.mjs": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "src/index.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/questions.mjs": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/registry.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/session.mjs": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "src/util.mjs": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "src/vega.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "test/answers.test.mjs": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "test/bekko.test.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "test/clef.test.mjs": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "test/decision2.test.mjs": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "test/decision3.test.mjs": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "test/demo-naive.test.mjs": {
+    "local/no-comments": {
+      "count": 26
+    }
+  },
+  "test/encode.test.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "test/kev.test.mjs": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "test/laya.test.mjs": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "test/offline.test.mjs": {
+    "local/no-comments": {
+      "count": 31
+    }
+  },
+  "test/registry.test.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "test/strands.test.mjs": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "test/util.test.mjs": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "test/vega-q8.test.mjs": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "test/vega.test.mjs": {
+    "local/no-comments": {
+      "count": 19
+    }
+  }
+}

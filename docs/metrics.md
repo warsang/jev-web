@@ -1,6 +1,6 @@
 # Assurance metrics
 
-Measured at `2026-12-02` on commit `e38ac1f`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-04` on commit `95c0312`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 How the score is built: [assurance.md](assurance.md).
 
@@ -17,6 +17,12 @@ How the score is built: [assurance.md](assurance.md).
 | Runtime monitors | 5 | 5 | ok |
 | Fuzz targets | 4 | 4 | ok |
 | Test files | 27 | 27 | ok |
+| Invariant rules | 7 | 7 | ok |
+| Ontology: decision families | 9/9 (100.0%) | 100% share | ok |
+| Ontology: question kinds | 3/3 (100.0%) | 100% share | ok |
+| Ontology: answer kinds | 3/3 (100.0%) | 100% share | ok |
+| Ontology: artifact formats | 4/4 (100.0%) | 100% share | ok |
+| Ontology: model variants | 2/2 (100.0%) | 100% share | ok |
 | Lint | zero warnings | | |
 
 ## Policy

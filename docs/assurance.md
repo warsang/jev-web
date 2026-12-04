@@ -13,6 +13,8 @@ formal-property gates also run on `push` to `main` and `workflow_dispatch`.
 | Unit | The suite passes on the supported Node versions, with runtime monitors enabled | `test` | `.github/workflows/test.yml` |
 | Coverage | Lines, branches, functions and statements keep their floors; the inventory floors hold | `coverage floors` | `.github/workflows/test.yml` |
 | Fuzz | Four targets survive the smoke campaign with no new signature | `fuzz smoke` | `.github/workflows/test.yml` |
+| Invariants | Seven rules pin the package's contracts: families are independent, every family ships a factory, revisions are pinned, the library is silent, the registry is the only enforcement writer | `invariants:check` | `.github/workflows/test.yml` |
+| Ontology | Every named capability (families, question and answer kinds, artifact formats, variants) appears in the code that implements it, with share and count floors | `ontology:check` | `.github/workflows/test.yml` |
 | Formal properties | Every registered property has exactly one test, with the registered statement, and the suite passes | `formal properties` | `.github/workflows/formal-verification.yml` |
 | Code health | The desloppify objective score keeps its floor (minimum 80) | `code health` | `.github/workflows/desloppify.yml` |
 | Mutation | Changed lines in the scoped modules keep the mutation-score floor | `mutation gate` | `.github/workflows/mutation-gate.yml` |
@@ -26,9 +28,42 @@ npm run test
 npm run coverage && npm run assurance:check
 npm run fuzz -- --smoke
 npm run spec:check && npm run spec:test
+npm run invariants:check
+npm run ontology:check
 npm run check:desloppify
 npx stryker run --since origin/main
 ```
+
+## Invariants and ontology
+
+`spec/invariants.json` holds rules that no change may break, and
+`scripts/check-invariants.mjs` enforces them on every pull request. A `forbid`
+rule fails on any matching line in scope; a `require` rule fails when a file in
+scope never matches. Each rule names the contract it protects, so a violation
+tells you what you broke rather than that a regex matched. A new rule lands only
+when its violations are fixed, or when the offending file goes under `allow`
+with the reason written into the statement.
+
+`spec/ontology.json` turns "what this package promises" into a measurable
+surface: each named capability lists the entries and the files that must
+implement it. `npm run ontology:check` reports covered/total per surface and
+enforces two floors from `infra/ci/ontology-baseline.json` — a share floor and a
+covered-count floor — so adding a family, a question kind or an artifact format
+forces the implementing code in the same change, and deleting entries cannot
+inflate the share.
+
+Neither layer needs a JVM. Both are plain Node scripts with their own tests
+(`npm run test:gates`), so they run in the same second as the rest of the static
+checks.
+
+## Comments
+
+Every comment is an error (`local/no-comments` in `scripts/eslint-local-rules.mjs`).
+The existing comments are grandfathered in `eslint-suppressions.json`; ESLint
+fails when a new comment appears above the recorded count and also fails when a
+recorded comment is removed without pruning the baseline, so the count only ever
+goes down. Regenerate after removing comments with
+`npx eslint src scripts test spec fuzz --prune-suppressions`.
 
 ## The scoring model
 

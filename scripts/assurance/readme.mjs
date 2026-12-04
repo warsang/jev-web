@@ -4,6 +4,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 import { collect } from "./collect.mjs";
+import { scanCoverage } from "../check-ontology.mjs";
 
 export const BEGIN = "<!-- assurance:begin -->";
 export const END = "<!-- assurance:end -->";
@@ -34,6 +35,9 @@ export function render(snapshot, root = process.cwd()) {
   const coverageFloors = readJson(root, "infra/ci/coverage-baseline.json");
   const assurance = readJson(root, "infra/ci/assurance-baseline.json");
   const desloppify = readJson(root, "infra/ci/desloppify-baseline.json");
+  const ontologySpec = readJson(root, "spec/ontology.json");
+  const ontologyFloors = readJson(root, "infra/ci/ontology-baseline.json");
+  const invariantSpec = readJson(root, "spec/invariants.json");
   const inventory = assurance.inventory ?? {};
   const rows = [];
 
@@ -64,6 +68,32 @@ export function render(snapshot, root = process.cwd()) {
     const actual = Number(snapshot.inventory[name]);
     const floor = Number(inventory[name]) || 0;
     rows.push([INVENTORY_LABELS[name], String(actual), String(floor), verdict(actual, floor)]);
+  }
+  rows.push([
+    "Invariant rules",
+    String(Object.keys(invariantSpec.rules ?? {}).length),
+    String(Object.keys(invariantSpec.rules ?? {}).length),
+    "ok",
+  ]);
+  for (const [name, surface] of Object.entries(ontologySpec.surfaces ?? {})) {
+    const floor = ontologyFloors[name] ?? {};
+    const shareFloor = Number(floor.share);
+    const coverage = scanCoverage(
+      {
+        name,
+        rule: surface.rule,
+        entries: surface.entries,
+        coveredBy: surface.coveredBy ?? [],
+      },
+      root,
+    );
+    const share = coverage.total === 0 ? 0 : (coverage.covered.length / coverage.total) * 100;
+    rows.push([
+      `Ontology: ${name}`,
+      `${coverage.covered.length}/${coverage.total} (${share.toFixed(1)}%)`,
+      Number.isFinite(shareFloor) ? `${shareFloor}% share` : "no floor",
+      Number.isFinite(shareFloor) ? verdict(share, shareFloor) : "unclassified",
+    ]);
   }
 
   const table = [

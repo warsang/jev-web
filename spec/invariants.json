@@ -1,0 +1,66 @@
+{
+  "_note": "Invariants the repository must never break, enforced by scripts/check-invariants.mjs (npm run invariants:check) on every pull request. Two kinds: forbid rules fail on any matching line in scope, require rules fail when a file in scope never matches. Paths are globs relative to the package root. A rule lands only when its violations are fixed, or when the offending file is listed under allow with a reason in the rule's statement. Rules that encode a real contract: families are independent, every family ships a factory, revisions are pinned, library code does not own the console, and the monitor registry is the only enforcement writer.",
+  "rules": {
+    "INV-01": {
+      "statement": "every decision family exports its create*Decider factory, so the registry can always build it",
+      "kind": "require",
+      "paths": [
+        "src/laya/decider.mjs",
+        "src/strands/decider.mjs",
+        "src/bekko/decider.mjs",
+        "src/decision2/decider.mjs",
+        "src/kev/decider.mjs",
+        "src/vega/decider.mjs",
+        "src/clef/decider.mjs",
+        "src/decision3/decider.mjs"
+      ],
+      "pattern": "export async function create\\w+Decider\\(",
+      "message": "a family module must export its create*Decider factory"
+    },
+    "INV-02": {
+      "statement": "no family imports another family, so one broken model cannot take the others down",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs"],
+      "pattern": "from \"\\./(?:laya|strands|bekko|decision2|kev|vega|clef|decision3)/",
+      "sameFamilyExempt": true,
+      "message": "families are independent; import shared code from util, answers or encode instead"
+    },
+    "INV-03": {
+      "statement": "the registry is the only place a family factory is bound, so the export list and the registry cannot drift",
+      "kind": "require",
+      "paths": ["src/registry.mjs"],
+      "pattern": "create: create\\w+Decider",
+      "message": "the registry must bind each family factory explicitly"
+    },
+    "INV-04": {
+      "statement": "library code never writes to the console; hosts own the output",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs", "src/**/*.js"],
+      "allow": ["src/assurance/monitors.mjs"],
+      "pattern": "\\bconsole\\.(?:log|info|warn|error)\\(",
+      "message": "src/ is a browser library; surface diagnostics through a callback or the optional-failure hook"
+    },
+    "INV-05": {
+      "statement": "model revisions are pinned, so a cache key never moves under a visitor",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs"],
+      "pattern": "REVISION\\s*=\\s*[\"'](?:main|master|HEAD)[\"']",
+      "message": "a default revision must be a commit sha, not a moving branch"
+    },
+    "INV-06": {
+      "statement": "the monitor registry is the only constructor of a property violation",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs", "scripts/**/*.mjs"],
+      "allow": ["src/assurance/monitors.mjs", "scripts/check-runtime-monitors.mjs", "scripts/check-properties.mjs", "scripts/check-invariants.mjs"],
+      "pattern": "new PropertyViolation\\(",
+      "message": "only src/assurance/monitors.mjs constructs the violation; everything else calls checkProperty"
+    },
+    "INV-07": {
+      "statement": "every property test is named with its manifest id, so the manifest cannot silently drift",
+      "kind": "require",
+      "paths": ["spec/properties/*.property.test.mjs"],
+      "pattern": "test\\(\"\\[[A-Z]{1,4}-\\d{2}\\] ",
+      "message": "property tests must start with the bracketed property id"
+    }
+  }
+}

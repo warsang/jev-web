@@ -48,7 +48,7 @@
     "build:demo": "vite build --config vite.demo.config.js",
     "test": "node --test test/*.test.mjs spec/properties/*.test.mjs",
     "test:unit": "node --test test/*.test.mjs",
-    "test:gates": "node --test scripts/check-desloppify.test.mjs scripts/check-coverage.test.mjs scripts/check-properties.test.mjs scripts/check-runtime-monitors.test.mjs scripts/check-merge-gate.test.mjs",
+    "test:gates": "node --test scripts/check-desloppify.test.mjs scripts/check-coverage.test.mjs scripts/check-properties.test.mjs scripts/check-runtime-monitors.test.mjs scripts/check-merge-gate.test.mjs scripts/check-invariants.test.mjs scripts/check-ontology.test.mjs",
     "lint": "eslint src scripts test spec fuzz --max-warnings 0",
     "coverage": "node scripts/coverage.mjs",
     "check:coverage": "node scripts/check-coverage.mjs",
@@ -62,7 +62,9 @@
     "assurance:check": "node scripts/assurance/check.mjs",
     "assurance:readme": "node scripts/assurance/readme.mjs",
     "typecheck": "node scripts/check-api-exports.mjs && tsc -p tsconfig.types.json",
-    "parity": "node scripts/parity-nightly.mjs"
+    "parity": "node scripts/parity-nightly.mjs",
+    "invariants:check": "node scripts/check-invariants.mjs",
+    "ontology:check": "node scripts/check-ontology.mjs"
   },
   "peerDependencies": {
     "@huggingface/transformers": ">=3.0.0",

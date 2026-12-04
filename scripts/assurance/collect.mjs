@@ -60,6 +60,8 @@ export function collect(root = process.cwd()) {
       testFiles: testFileCount(root),
     },
     codeHealth: desloppifyScores(root),
+    invariants: readJson(join(root, "spec", "invariants.json")).rules ?? {},
+    ontology: readJson(join(root, "spec", "ontology.json")).surfaces ?? {},
   };
 }
 
