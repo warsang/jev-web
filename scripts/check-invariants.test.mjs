@@ -132,3 +132,29 @@ test("glob matching distinguishes * from **", () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("a cross-family import is caught whether or not it starts with ./", () => {
+  const root = fixture({
+    "src/laya/decider.mjs": 'import { createKevDecider } from "../kev/decider.mjs";\n',
+    "src/vega/split.mjs": 'import { x } from "./batch.mjs";\n',
+  });
+  try {
+    const [rule] = parseRules(
+      spec({
+        "INV-02": {
+          statement: "families are independent",
+          kind: "forbid",
+          paths: ["src/**/*.mjs"],
+          pattern: "from [\"'][^\"']*(?:laya|strands|bekko|decision2|kev|vega|clef|decision3)/[^\"']*[\"']",
+          message: "no cross-family import",
+          sameFamilyExempt: true,
+        },
+      }),
+    );
+    const violations = checkRule(rule, root, listFiles(root, rule.paths));
+    assert.equal(violations.length, 1);
+    assert.equal(violations[0].file, "src/laya/decider.mjs");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

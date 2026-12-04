@@ -21,7 +21,7 @@
       "statement": "no family imports another family, so one broken model cannot take the others down",
       "kind": "forbid",
       "paths": ["src/**/*.mjs"],
-      "pattern": "from \"\\./(?:laya|strands|bekko|decision2|kev|vega|clef|decision3)/",
+      "pattern": "from [\"'][^\"']*(?:laya|strands|bekko|decision2|kev|vega|clef|decision3)/[^\"']*[\"']",
       "sameFamilyExempt": true,
       "message": "families are independent; import shared code from util, answers or encode instead"
     },

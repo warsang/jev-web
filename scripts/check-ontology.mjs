@@ -31,13 +31,58 @@ export function parseOntology(text) {
     for (const pattern of coveredBy) {
       if (typeof pattern !== "string") throw new TypeError(`${name}: coveredBy entries must be strings`);
     }
+    const discover = surface.discover ?? null;
+    if (discover !== null) {
+      if (typeof discover !== "object" || Array.isArray(discover)) {
+        throw new TypeError(`${name}: discover must be an object`);
+      }
+      if (!Array.isArray(discover.paths) || discover.paths.length === 0) {
+        throw new TypeError(`${name}: discover.paths must be a non-empty array`);
+      }
+      if (typeof discover.pattern !== "string" || discover.pattern.length === 0) {
+        throw new TypeError(`${name}: discover.pattern must be a non-empty string`);
+      }
+      try {
+        new RegExp(discover.pattern);
+      } catch (error) {
+        throw new TypeError(`${name}: discover.pattern does not compile`, { cause: error });
+      }
+    }
     return {
       name,
       rule: surface.rule,
       entries: [...new Set(surface.entries)],
       coveredBy,
+      discover,
     };
   });
+}
+
+function withoutComments(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+}
+
+export function discoverEntries(surface, root) {
+  if (surface.discover === null || surface.discover === undefined) return [];
+  const regex = new RegExp(surface.discover.pattern, "g");
+  const files = listFiles(root, surface.discover.paths);
+  const found = new Map();
+  for (const file of files) {
+    const text = withoutComments(readFileSync(join(root, file), "utf8"));
+    for (const match of text.matchAll(regex)) {
+      const id = match[1];
+      if (id === undefined) continue;
+      found.set(id, file);
+    }
+  }
+  return [...found.keys()];
+}
+
+export function undeclaredEntries(surface, root) {
+  const declared = new Set(surface.entries);
+  return discoverEntries(surface, root).filter((id) => !declared.has(id));
 }
 
 export function scanCoverage(surface, root) {
@@ -66,6 +111,7 @@ export function evaluateOntology(surfaces, root, floors) {
       rule: surface.rule,
       ...coverage,
       share,
+      undeclared: undeclaredEntries(surface, root),
       shareFloor: Number.isFinite(Number(floor.share)) ? Number(floor.share) : null,
       countFloor: Number.isFinite(Number(floor.covered)) ? Number(floor.covered) : null,
     });
@@ -88,7 +134,13 @@ export function failures(results) {
       );
     }
     if (result.shareFloor === null && result.countFloor === null) {
-      failed.push(`${result.name}: no floor recorded in infusion-ci/ontology-baseline.json`);
+      failed.push(`${result.name}: no floor recorded in infra/ci/ontology-baseline.json`);
+    }
+    for (const entry of result.undeclared ?? []) {
+      failed.push(
+        `${result.name}: "${entry}" exists in the code but is not declared in spec/ontology.json; ` +
+          "a new capability must be named there in the same change",
+      );
     }
   }
   return failed;

@@ -104,3 +104,59 @@ test("a surface without a recorded floor is a failure, so a new surface must be 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("a capability present in the code but absent from the spec fails", () => {
+  const root = fixture({
+    "src/registry.mjs": 'registerDecisionFamily("open-jev", {});\nregisterDecisionFamily("ghost", {});\n',
+  });
+  try {
+    const surfaces = [
+      {
+        name: "families",
+        rule: "INV-03",
+        entries: ["open-jev"],
+        coveredBy: ["src/registry.mjs"],
+        discover: { paths: ["src/registry.mjs"], pattern: 'registerDecisionFamily\\("([^"]+)"' },
+      },
+    ];
+    const results = evaluateOntology(surfaces, root, { families: { share: 100, covered: 1 } });
+    assert.deepEqual(results[0].undeclared, ["ghost"]);
+    assert.match(failures(results).join("\n"), /"ghost" exists in the code but is not declared/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("discovery ignores matches that only appear in comments", () => {
+  const root = fixture({
+    "src/registry.mjs": 'registerDecisionFamily("real", {});\n',
+    "src/example.mjs": '/* registerDecisionFamily("documented-only", {}) */\n// registerDecisionFamily("line-comment", {})\n',
+  });
+  try {
+    const surfaces = [
+      {
+        name: "families",
+        rule: "INV-03",
+        entries: ["real"],
+        coveredBy: ["src/registry.mjs"],
+        discover: { paths: ["src/registry.mjs", "src/example.mjs"], pattern: 'registerDecisionFamily\\("([^"]+)"' },
+      },
+    ];
+    const results = evaluateOntology(surfaces, root, { families: { share: 100, covered: 1 } });
+    assert.deepEqual(results[0].undeclared, []);
+    assert.deepEqual(failures(results), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a surface without a discover block has no undeclared entries", () => {
+  const root = fixture({ "src/registry.mjs": 'registerDecisionFamily("anything", {})\n' });
+  try {
+    const surfaces = [{ name: "s", rule: "r", entries: ["a"], coveredBy: ["src/registry.mjs"] }];
+    const results = evaluateOntology(surfaces, root, { s: { share: 0, covered: 0 } });
+    assert.deepEqual(results[0].undeclared, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
