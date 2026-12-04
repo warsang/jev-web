@@ -75,6 +75,21 @@ export function render(snapshot, root = process.cwd()) {
     String(Object.keys(invariantSpec.rules ?? {}).length),
     "ok",
   ]);
+  const contractSpec = existsSync(join(root, "spec", "api-contract.json"))
+    ? readJson(root, "spec/api-contract.json")
+    : { entrypoints: {} };
+  const contractEntries = Object.entries(contractSpec.entrypoints ?? {});
+  const contractTotal = contractEntries.reduce((sum, [, entry]) => sum + (entry.exports?.length ?? 0), 0);
+  rows.push(["API contract", `${contractEntries.length} entrypoints`, `${contractTotal} exports`, "ok"]);
+  if (existsSync(join(root, "spec", "state-machine.json"))) {
+    const machineSpec = readJson(root, "spec/state-machine.json");
+    rows.push([
+      `State machine (${machineSpec.name})`,
+      `${Object.keys(machineSpec.states ?? {}).length} states`,
+      `${(machineSpec.transitions ?? []).length} transitions`,
+      "ok",
+    ]);
+  }
   for (const [name, surface] of Object.entries(ontologySpec.surfaces ?? {})) {
     const floor = ontologyFloors[name] ?? {};
     const shareFloor = Number(floor.share);

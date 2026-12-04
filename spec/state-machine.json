@@ -1,0 +1,25 @@
+{
+  "_note": "The decision queue state machine: one model session is a single shared resource, so two overlapping decide() calls would corrupt each other. The table pins that a decision never starts while another is in flight. scripts/check-state-machine.mjs validates the table structurally and then runs the driver named here, which drives the real createSerialQueue and asserts every observed transition is legal.",
+  "name": "decision-queue",
+  "initial": "idle",
+  "terminal": [],
+  "states": {
+    "idle": "no decision in flight",
+    "busy": "one decision in flight; further submissions wait"
+  },
+  "events": ["submit", "settle"],
+  "transitions": [
+    ["idle", "submit", "busy"],
+    ["busy", "submit", "busy"],
+    ["busy", "settle", "idle", "queue empty"],
+    ["busy", "settle", "busy", "queue not empty"],
+    ["idle", "settle", null]
+  ],
+  "driver": "spec/machines/decision-queue.driver.mjs",
+  "code": {
+    "states": {
+      "paths": ["src/util.mjs"],
+      "pattern": "createSerialQueue"
+    }
+  }
+}

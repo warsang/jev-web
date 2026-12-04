@@ -48,7 +48,7 @@
     "build:demo": "vite build --config vite.demo.config.js",
     "test": "node --test test/*.test.mjs spec/properties/*.test.mjs",
     "test:unit": "node --test test/*.test.mjs",
-    "test:gates": "node --test scripts/check-desloppify.test.mjs scripts/check-coverage.test.mjs scripts/check-properties.test.mjs scripts/check-runtime-monitors.test.mjs scripts/check-merge-gate.test.mjs scripts/check-invariants.test.mjs scripts/check-ontology.test.mjs scripts/check-tracked-scratch.test.mjs scripts/check-package-contents.test.mjs",
+    "test:gates": "node --test scripts/check-desloppify.test.mjs scripts/check-coverage.test.mjs scripts/check-properties.test.mjs scripts/check-runtime-monitors.test.mjs scripts/check-merge-gate.test.mjs scripts/check-invariants.test.mjs scripts/check-ontology.test.mjs scripts/check-tracked-scratch.test.mjs scripts/check-package-contents.test.mjs scripts/check-api-contract.test.mjs scripts/check-state-machine.test.mjs",
     "lint": "eslint src scripts test spec fuzz --max-warnings 0",
     "coverage": "node scripts/coverage.mjs",
     "check:coverage": "node scripts/check-coverage.mjs",
@@ -66,7 +66,9 @@
     "invariants:check": "node scripts/check-invariants.mjs",
     "ontology:check": "node scripts/check-ontology.mjs",
     "check:scratch": "node scripts/check-tracked-scratch.mjs",
-    "check:package": "node scripts/check-package-contents.mjs"
+    "check:package": "node scripts/check-package-contents.mjs",
+    "api:check": "node scripts/check-api-contract.mjs",
+    "state:check": "node scripts/check-state-machine.mjs"
   },
   "peerDependencies": {
     "@huggingface/transformers": ">=3.0.0",
