@@ -838,7 +838,7 @@ is Apache-2.0).
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-04` on commit `bd5c9a0`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-04` on commit `cc8822c`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
