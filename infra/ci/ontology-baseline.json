@@ -1,0 +1,8 @@
+{
+  "_note": "Share and covered-count floors per ontology surface, enforced by scripts/check-ontology.mjs against spec/ontology.json. A share floor is the percentage of named entries that must appear in the code that implements them; a covered floor is the minimum absolute count, so adding entries cannot keep the share while the absolute surface shrinks. Raise a floor when a change genuinely covers more; lower one only deliberately, in the commit that accepts the debt, with the reason in the message.",
+  "decision families": { "share": 100, "covered": 9 },
+  "question kinds": { "share": 100, "covered": 3 },
+  "answer kinds": { "share": 100, "covered": 3 },
+  "artifact formats": { "share": 100, "covered": 4 },
+  "model variants": { "share": 100, "covered": 2 }
+}

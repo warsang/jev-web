@@ -33,6 +33,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run spec:check
+      - run: npm run invariants:check
+      - run: npm run ontology:check
       - run: npm run test:gates
 
   test:
