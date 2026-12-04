@@ -2,7 +2,7 @@
   "_note": "Ontology surfaces: every named capability the package promises must appear in the code that would have to implement it. scripts/check-ontology.mjs (npm run ontology:check) measures each surface as covered/total and enforces a share floor and a covered-count floor from infra/ci/ontology-baseline.json. A growing list cannot lower the share unnoticed, and the count floor stops entries being deleted to raise the share. coveredBy lists the files or globs that must mention each entry.",
   "surfaces": {
     "decision families": {
-      "rule": "INV-01",
+      "rule": "INV-03",
       "entries": [
         "open-jev",
         "laya",
@@ -14,7 +14,11 @@
         "clef",
         "decision3"
       ],
-      "coveredBy": ["src/registry.mjs"]
+      "coveredBy": ["src/registry.mjs"],
+      "discover": {
+        "paths": ["src/registry.mjs"],
+        "pattern": "registerDecisionFamily\\(\"([^\"]+)\""
+      }
     },
     "question kinds": {
       "rule": "INV-01",
