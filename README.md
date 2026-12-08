@@ -835,6 +835,9 @@ TypeScript definitions for the whole surface ship in the package
 MIT (runtime code). Model weights keep their own license (the reference export
 is Apache-2.0).
 
+By the author of [Merovea Cyber](https://cyber.merovea.tech) — automated
+penetration testing with proof.
+
 <!-- assurance:begin -->
 ## Assurance
 
