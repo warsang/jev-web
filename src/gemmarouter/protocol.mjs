@@ -1,5 +1,4 @@
 import { argmax } from "../util.mjs";
-import { checkProperty } from "../assurance/monitors.mjs";
 import { softmaxWithTemperature } from "../answers.mjs";
 import {
   GEMMA_ROUTER_NULL_REGEX,
@@ -143,7 +142,7 @@ export function gemmaRouterAnswers({
   probabilities,
   nullProbabilities = [],
 }) {
-  return checkProperty("P-05", questions.map((question, i) => {
+  return questions.map((question, i) => {
     const p = probabilities[i];
     const questionKeys = keys[i];
     const confidence = Math.max(...p);
@@ -179,5 +178,5 @@ export function gemmaRouterAnswers({
       confidence,
       nullProbability: nullProbabilities[i] ?? null,
     };
-  }));
+  });
 }

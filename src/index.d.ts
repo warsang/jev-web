@@ -954,3 +954,210 @@ export const DECISION3_VARIANTS: Record<
   { model: string; revision: string; maxLength?: number; description?: string }
 >;
 export const DECISION3_DEFAULT_CODES: string[];
+
+// ---------------------------------------------------------------------------
+// decisiontune
+// ---------------------------------------------------------------------------
+
+export interface DecisionTuneOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number;
+}
+
+export function createDecisionTuneDecider(opts?: DecisionTuneOptions): Promise<Decider>;
+
+export function renderDecisionTuneContent(content: unknown): string;
+export function cleanDecisionTuneText(text: unknown): string;
+export function renderDecisionTuneState(state: unknown): string;
+export function renderDecisionTuneOption(key: unknown, description: unknown): string;
+
+export function encodeDecisionTuneQuestion(spec: {
+  encode: (text: string) => number[];
+  state: unknown;
+  question: NormalizedQuestion;
+  clsId: number;
+  sepId: number;
+  maskId: number;
+  maxLen?: number;
+}): {
+  ids: number[];
+  positions: number[];
+  length: number;
+  stateText: string;
+  optionTexts: string[];
+};
+
+export function decisionTuneAnswersFromLogits(spec: {
+  logits: number[][];
+  questions: NormalizedQuestion[];
+}): Answer[];
+
+export const DECISIONTUNE_DEFAULT_MODEL: string;
+export const DECISIONTUNE_DEFAULT_REVISION: string;
+export const DECISIONTUNE_DEFAULT_FILE: string;
+export const DECISIONTUNE_MAX_LEN: number;
+export const DECISIONTUNE_SPECIAL_TOKENS: string[];
+export const DECISIONTUNE_DEFAULTS: { maxLen: number };
+
+// ---------------------------------------------------------------------------
+// gemma-router
+// ---------------------------------------------------------------------------
+
+export interface GemmaRouterOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  encoderFile?: string;
+  headFile?: string;
+  configFile?: string;
+  batchSize?: number;
+  maxLen?: number | null;
+}
+
+export function createGemmaRouterDecider(opts?: GemmaRouterOptions): Promise<Decider>;
+
+export function renderGemmaRouterQuery(state: unknown, question: { instructions?: unknown }): string;
+export function renderGemmaRouterOption(key: unknown, description: unknown): string;
+export function gemmaRouterCriteriaText(criteria: unknown): string;
+
+export function buildGemmaRouterTexts(state: unknown, questions: NormalizedQuestion[]): Array<{
+  question: NormalizedQuestion;
+  keys: string[];
+  descriptions: unknown[];
+  queryText: string;
+  optionTexts: string[];
+}>;
+
+export function gemmaRouterSims(queryEmbedding: ArrayLike<number>, optionEmbeddings: ArrayLike<number>[]): number[];
+
+export function gemmaRouterApplyNullGate(spec: {
+  keys: string[];
+  descriptions?: unknown[];
+  sims: number[];
+  logits: number[];
+  temperature?: number;
+  nullThreshold?: number;
+}): number[];
+
+export function gemmaRouterAnswers(spec: {
+  questions: NormalizedQuestion[];
+  keys: string[][];
+  probabilities: number[][];
+  nullProbabilities?: Array<number | null>;
+}): Answer[];
+
+export const GEMMA_ROUTER_DEFAULT_MODEL: string;
+export const GEMMA_ROUTER_DEFAULT_REVISION: string;
+export const GEMMA_ROUTER_ENCODER_FILE: string;
+export const GEMMA_ROUTER_HEAD_FILE: string;
+export const GEMMA_ROUTER_FP32_ENCODER_FILE: string;
+export const GEMMA_ROUTER_FP32_HEAD_FILE: string;
+export const GEMMA_ROUTER_CONFIG_FILE: string;
+export const GEMMA_ROUTER_NULL_REGEX: RegExp;
+export const GEMMA_ROUTER_NULL_THRESHOLD: number;
+export const GEMMA_ROUTER_TEMPERATURE: number;
+export const GEMMA_ROUTER_OPTION_WEIGHT: number;
+export const GEMMA_ROUTER_MAX_OPTIONS: number;
+export const GEMMA_ROUTER_DEFAULTS: {
+  embedDim: number;
+  maxLen: number;
+  temperature: number;
+  nullThreshold: number;
+  marginThreshold: number;
+  queryPrompt: string;
+  optionPrompt: string;
+};
+
+// ---------------------------------------------------------------------------
+// dinah
+// ---------------------------------------------------------------------------
+
+export interface DinahOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  batchSize?: number;
+  maxLen?: number | null;
+  configUrl?: string | null;
+}
+
+export function createDinahDecider(opts?: DinahOptions): Promise<Decider>;
+
+export function renderDinahContent(content: unknown): string;
+
+export function encodeDinahQuestions(spec: {
+  encode: (text: string) => number[];
+  stateText: unknown;
+  questions: NormalizedQuestion[];
+  maxLength?: number;
+  padMultiple?: number;
+  clsId?: number;
+  sepId?: number;
+  optId?: number;
+}): {
+  rows: Array<{
+    type: string;
+    qtype: number;
+    instructions: string;
+    state: string;
+    options: string[];
+    optionIds: number[][];
+    ids: number[];
+    optPositions: number[];
+  }>;
+  length: number;
+  paddedLength: number;
+  truncated: boolean;
+};
+
+export function packDinahBatch(rows: Array<{
+  ids: number[];
+  optPositions: number[];
+  qtype: number;
+}>, spec?: {
+  padId?: number;
+  padMultiple?: number;
+}): {
+  B: number;
+  L: number;
+  n: number;
+  ids: BigInt64Array;
+  padMask: Uint8Array;
+  optPositions: BigInt64Array;
+  optMask: Uint8Array;
+  qtype: BigInt64Array;
+  length: number;
+};
+
+export function dinahTemperature(qtype: number, optionCount: number, table?: number[][]): number;
+export function dinahConfidence(confLogit: number, platt?: number[]): number;
+
+export function dinahAnswersFromLogits(spec: {
+  logits: number[][];
+  confLogits: number[];
+  questions: NormalizedQuestion[];
+  temperature?: number[][];
+  platt?: number[];
+}): Answer[];
+
+export const DINAH_DEFAULT_MODEL: string;
+export const DINAH_DEFAULT_REVISION: string;
+export const DINAH_DEFAULT_FILE: string;
+export const DINAH_ALT_FILE: string;
+export const DINAH_QTYPE: Record<QuestionType, number>;
+export const DINAH_QTYPE_NAMES: string[];
+export const DINAH_NOUL_DESCRIPTIONS: Record<"no" | "yes" | "false" | "true", string | null>;
+export const DINAH_PLATT: number[];
+export const DINAH_TEMPERATURE: number[][];
+export const DINAH_DEFAULTS: {
+  maxLen: number;
+  padMultiple: number;
+  batchSize: number;
+  optToken: string;
+  optTokenId: number;
+  clsTokenId: number;
+  sepTokenId: number;
+  padTokenId: number;
+  calibration: { temperature: number[][]; platt: number[] };
+};

@@ -132,6 +132,12 @@ const CASES = {
     state: STATE, questions: QUESTIONS, tolerance: 1e-2,
     setup: async () => ({ ort: await nativeOrt() }),
   },
+  dinah: { state: STATE, questions: QUESTIONS },
+  "gemma-router": { state: STATE, questions: QUESTIONS },
+  decisiontune: {
+    state: STATE, questions: QUESTIONS, tolerance: 1e-2,
+    setup: async () => ({ ort: await nativeOrt() }),
+  },
 };
 
 // ---------------------------------------------------------------------------

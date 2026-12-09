@@ -502,12 +502,15 @@ async function buildDecider(device, dtype, kind = selectedModel()) {
 const MODEL_CHOICES = {
   "open-jev": { family: "open-jev", dtypes: true },
   bekko: { family: "bekko" },
+  dinah: { family: "dinah" },
+  "gemma-router": { family: "gemma-router" },
   kev: { family: "kev" },
   laya: { family: "laya" },
   decision2: { family: "decision2" },
   "vega-q8": { family: "vega", variant: "q8" },
   clef: { family: "clef" },
   decision3: { family: "decision3" },
+  decisiontune: { family: "decisiontune" },
   "vega-fp16": { family: "vega" },
   "strands-decider": { family: "strands-decider" },
 };

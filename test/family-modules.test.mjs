@@ -45,6 +45,18 @@ import * as decision2Constants from "../src/decision2/constants.mjs";
 import * as decision2Protocol from "../src/decision2/protocol.mjs";
 import * as decision2Decider from "../src/decision2/decider.mjs";
 
+import * as decisionTuneConstants from "../src/decisiontune/constants.mjs";
+import * as decisionTuneProtocol from "../src/decisiontune/protocol.mjs";
+import * as decisionTuneDecider from "../src/decisiontune/decider.mjs";
+
+import * as gemmaRouterConstants from "../src/gemmarouter/constants.mjs";
+import * as gemmaRouterProtocol from "../src/gemmarouter/protocol.mjs";
+import * as gemmaRouterDecider from "../src/gemmarouter/decider.mjs";
+
+import * as dinahConstants from "../src/dinah/constants.mjs";
+import * as dinahProtocol from "../src/dinah/protocol.mjs";
+import * as dinahDecider from "../src/dinah/decider.mjs";
+
 test("vega split modules keep the protocol and wiring contract", () => {
   assert.equal(vegaConstants.VEGA_DEFAULT_MODEL, "warsang/vega-08b-web");
   assert.equal(vegaConstants.VEGA_QTYPE.choice, 0);
@@ -163,4 +175,42 @@ test("decision2 split modules keep the option and answer contract", () => {
   );
   assert.equal(typeof decision2Protocol.buildDecision2Segments, "function");
   assert.equal(typeof decision2Decider.createDecision2Decider, "function");
+});
+
+test("decisiontune split modules keep the mask-readout contract", () => {
+  assert.equal(decisionTuneConstants.DECISIONTUNE_MAX_LEN, 8192);
+  assert.equal(decisionTuneConstants.DECISIONTUNE_SPECIAL_TOKENS.length, 5);
+  assert.equal(decisionTuneProtocol.renderDecisionTuneState({ b: 1, a: "x" }), "b: 1 | a: x");
+  assert.equal(decisionTuneProtocol.renderDecisionTuneOption("refund_now", null), "refund now");
+  assert.equal(decisionTuneProtocol.cleanDecisionTuneText("a [MASK] b"), "a   b");
+  assert.equal(typeof decisionTuneProtocol.encodeDecisionTuneQuestion, "function");
+  assert.equal(typeof decisionTuneDecider.createDecisionTuneDecider, "function");
+});
+
+test("gemma-router split modules keep the bi-encoder and null-gate contract", () => {
+  assert.equal(gemmaRouterConstants.GEMMA_ROUTER_TEMPERATURE, 0.05);
+  assert.equal(gemmaRouterConstants.GEMMA_ROUTER_MAX_OPTIONS, 16);
+  assert.equal(
+    gemmaRouterProtocol.renderGemmaRouterQuery("s", { instructions: "q" }),
+    "task: classification | query: State: s\nQuestion: q");
+  assert.equal(
+    gemmaRouterProtocol.renderGemmaRouterOption("refund", "wants money back"),
+    "title: none | text: refund: wants money back");
+  assert.deepEqual(
+    gemmaRouterProtocol.gemmaRouterSims([1, 0], [[1, 0], [0, 1]]), [1, 0]);
+  assert.equal(
+    gemmaRouterConstants.GEMMA_ROUTER_NULL_REGEX.test("none of the above"), true);
+  assert.equal(typeof gemmaRouterProtocol.gemmaRouterApplyNullGate, "function");
+  assert.equal(typeof gemmaRouterDecider.createGemmaRouterDecider, "function");
+});
+
+test("dinah split modules keep the calibration and marker contract", () => {
+  assert.equal(dinahConstants.DINAH_QTYPE.choice, 1);
+  assert.equal(dinahConstants.DINAH_DEFAULTS.padMultiple, 64);
+  assert.deepEqual(dinahConstants.DINAH_TEMPERATURE[0].length, 8);
+  assert.equal(dinahProtocol.renderDinahContent({ b: 1, a: 2 }), '{"a":2,"b":1}');
+  assert.equal(dinahProtocol.dinahTemperature(1, 4), 1.4);
+  assert.equal(dinahProtocol.dinahConfidence(0, [1, 0]), 0.5);
+  assert.equal(typeof dinahProtocol.packDinahBatch, "function");
+  assert.equal(typeof dinahDecider.createDinahDecider, "function");
 });

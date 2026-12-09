@@ -12,7 +12,10 @@
         "kev",
         "vega",
         "clef",
-        "decision3"
+        "decision3",
+        "decisiontune",
+        "gemma-router",
+        "dinah"
       ],
       "coveredBy": ["src/registry.mjs"],
       "discover": {

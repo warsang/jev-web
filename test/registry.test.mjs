@@ -37,6 +37,12 @@ test("built-in families are registered", () => {
   assert.equal(getDecisionFamily("clef").create.name, "createClefDecider");
   assert.ok(ids.includes("decision3"));
   assert.equal(getDecisionFamily("decision3").create.name, "createDecision3Decider");
+  assert.ok(ids.includes("decisiontune"));
+  assert.equal(getDecisionFamily("decisiontune").create.name, "createDecisionTuneDecider");
+  assert.ok(ids.includes("gemma-router"));
+  assert.equal(getDecisionFamily("gemma-router").create.name, "createGemmaRouterDecider");
+  assert.ok(ids.includes("dinah"));
+  assert.equal(getDecisionFamily("dinah").create.name, "createDinahDecider");
 });
 
 test("registerDecisionFamily validates descriptors", () => {
