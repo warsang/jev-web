@@ -17,9 +17,11 @@ import {
   createJuliaDecider,
   encodeJuliaQuestions,
   juliaAnswersFromLogits,
+  juliaDisplayProbabilities,
   juliaOptionTexts,
   renderJuliaContent,
 } from "../src/julia.mjs";
+import { softmaxWithTemperature } from "../src/answers.mjs";
 import { setOptionalFailureHook } from "../src/util.mjs";
 import * as transformersModule from "@huggingface/transformers";
 
@@ -402,14 +404,35 @@ test("juliaAnswersFromLogits decodes the fixture answers", () => {
   }
 });
 
-test("juliaAnswersFromLogits collapses a confident winner to one-hot", () => {
+test("juliaAnswersFromLogits keeps the raw distribution for a confident winner", () => {
   const [answer] = juliaAnswersFromLogits({
     logits: [[20, 0]],
     questions: [{ type: "choice", instructions: "Pick", options: ["a", "b"] }],
   });
   assert.equal(answer.choice, "a");
-  assert.deepEqual(answer.probabilities, { a: 1, b: 0 });
-  assert.equal(answer.confidence, 1);
+  assert.ok(answer.probabilities.a < 1);
+  assert.ok(answer.probabilities.a > 0.999999);
+  assert.ok(answer.probabilities.b > 0);
+  assert.ok(answer.probabilities.b < 1e-6);
+  assert.ok(answer.confidence < 1);
+});
+
+test("juliaDisplayProbabilities reproduces the reference display transform", () => {
+  assert.deepEqual(juliaDisplayProbabilities([0.96, 0.03, 0.01]), [1, 0, 0]);
+  assert.deepEqual(juliaDisplayProbabilities([0.956, 0.044]), [1, 0]);
+  assert.deepEqual(juliaDisplayProbabilities([0.955, 0.045]), [0.955, 0.045]);
+  assert.deepEqual(juliaDisplayProbabilities([0.954, 0.046]), [0.954, 0.046]);
+  assert.deepEqual(juliaDisplayProbabilities([0.6, 0.391, 0.009]),
+    [0.6 / 0.991, 0.391 / 0.991, 0]);
+  assert.deepEqual(juliaDisplayProbabilities([0.5, 0.4, 0.1]), [0.5, 0.4, 0.1]);
+  for (const c of normalCases()) {
+    c.questions.forEach((q, i) => {
+      const raw = softmaxWithTemperature(q.logits, 1);
+      const display = juliaDisplayProbabilities(raw);
+      q.displayProbabilities.forEach((value, j) =>
+        assert.ok(Math.abs(display[j] - value) <= 1e-6, `${c.name}[${i}] display[${j}]`));
+    });
+  }
 });
 
 test("juliaAnswersFromLogits validates rows and question counts", () => {

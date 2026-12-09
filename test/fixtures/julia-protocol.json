@@ -177,10 +177,15 @@
       -4.35846758
      ],
      "probabilities": {
-      "billing": 0.016828446993395398,
-      "technical": 0.0596612575725424,
-      "sales": 0.9235102954340622
+      "billing": 0.01682845,
+      "technical": 0.05966126,
+      "sales": 0.9235103
      },
+     "displayProbabilities": [
+      0.01682845,
+      0.05966126,
+      0.9235103
+     ],
      "answer": {
       "type": "choice",
       "choice": "sales",
@@ -312,9 +317,13 @@
       -6.26876545
      ],
      "probabilities": {
-      "no": 0.9482376242080554,
-      "yes": 0.05176237579194475
+      "no": 0.94823762,
+      "yes": 0.05176238
      },
+     "displayProbabilities": [
+      0.94823762,
+      0.05176238
+     ],
      "answer": {
       "type": "noul",
       "noul": 0.05176238,
@@ -469,24 +478,31 @@
       -6.26087189
      ],
      "probabilities": {
-      "cosmetic": 0,
-      "minor": 0.019498980492076785,
-      "moderate": 0.320324271693791,
-      "serious": 0.13249459362257468,
-      "critical": 0.5276821541915576
+      "cosmetic": 0.0095242,
+      "minor": 0.01931327,
+      "moderate": 0.31727344,
+      "serious": 0.13123269,
+      "critical": 0.52265641
      },
+     "displayProbabilities": [
+      0,
+      0.01949898,
+      0.32032427,
+      0.13249459,
+      0.52768215
+     ],
      "answer": {
       "type": "score",
-      "score": 3.16835992,
+      "score": 3.13818384,
       "level": 4,
       "probabilities": {
-       "cosmetic": 0,
-       "minor": 0.01949898,
-       "moderate": 0.32032427,
-       "serious": 0.13249459,
-       "critical": 0.52768215
+       "cosmetic": 0.0095242,
+       "minor": 0.01931327,
+       "moderate": 0.31727344,
+       "serious": 0.13123269,
+       "critical": 0.52265641
       },
-      "confidence": 0.52768215
+      "confidence": 0.52265641
      }
     }
    ]
@@ -678,18 +694,22 @@
       -8.05395889
      ],
      "probabilities": {
-      "refund": 1,
-      "replacement": 0
+      "refund": 0.99946526,
+      "replacement": 0.00053474
      },
+     "displayProbabilities": [
+      1,
+      0
+     ],
      "answer": {
       "type": "choice",
       "choice": "refund",
       "index": 0,
       "probabilities": {
-       "refund": 1,
-       "replacement": 0
+       "refund": 0.99946526,
+       "replacement": 0.00053474
       },
-      "confidence": 1
+      "confidence": 0.99946526
      }
     }
    ]
@@ -800,18 +820,22 @@
       -4.50145531
      ],
      "probabilities": {
-      "no": 1,
-      "yes": 0
+      "no": 0.95698637,
+      "yes": 0.04301363
      },
+     "displayProbabilities": [
+      1,
+      0
+     ],
      "answer": {
       "type": "choice",
       "choice": "no",
       "index": 0,
       "probabilities": {
-       "no": 1,
-       "yes": 0
+       "no": 0.95698637,
+       "yes": 0.04301363
       },
-      "confidence": 1
+      "confidence": 0.95698637
      }
     }
    ]
@@ -1188,54 +1212,76 @@
       -2.92591596
      ],
      "probabilities": {
-      "queue-1": 0,
-      "queue-2": 0.033869601026768933,
-      "queue-3": 0.023599944898371295,
-      "queue-4": 0.02098247125901407,
-      "queue-5": 0,
-      "queue-6": 0,
-      "queue-7": 0,
-      "queue-8": 0,
-      "queue-9": 0,
-      "queue-10": 0,
-      "queue-11": 0,
-      "queue-12": 0.5497929469265487,
-      "queue-13": 0.11416651804230118,
-      "queue-14": 0.02833013721305079,
-      "queue-15": 0,
-      "queue-16": 0.22925838063394494,
-      "queue-17": 0,
-      "queue-18": 0,
-      "queue-19": 0,
-      "queue-20": 0
+      "queue-1": 0.00025376,
+      "queue-2": 0.03262289,
+      "queue-3": 0.02273125,
+      "queue-4": 0.02021012,
+      "queue-5": 0.00059399,
+      "queue-6": 0.00204415,
+      "queue-7": 0.00033155,
+      "queue-8": 0.00060858,
+      "queue-9": 0.0001632,
+      "queue-10": 0.00593532,
+      "queue-11": 0.00334564,
+      "queue-12": 0.52955549,
+      "queue-13": 0.10996414,
+      "queue-14": 0.02728733,
+      "queue-15": 0.00972606,
+      "queue-16": 0.22081956,
+      "queue-17": 0.00868301,
+      "queue-18": 0.00333207,
+      "queue-19": 0.00015696,
+      "queue-20": 0.00163494
      },
+     "displayProbabilities": [
+      0,
+      0.0338696,
+      0.02359994,
+      0.02098247,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.54979295,
+      0.11416652,
+      0.02833014,
+      0,
+      0.22925838,
+      0,
+      0,
+      0,
+      0
+     ],
      "answer": {
       "type": "choice",
       "choice": "queue-12",
       "index": 11,
       "probabilities": {
-       "queue-1": 0,
-       "queue-2": 0.0338696,
-       "queue-3": 0.02359994,
-       "queue-4": 0.02098247,
-       "queue-5": 0,
-       "queue-6": 0,
-       "queue-7": 0,
-       "queue-8": 0,
-       "queue-9": 0,
-       "queue-10": 0,
-       "queue-11": 0,
-       "queue-12": 0.54979295,
-       "queue-13": 0.11416652,
-       "queue-14": 0.02833014,
-       "queue-15": 0,
-       "queue-16": 0.22925838,
-       "queue-17": 0,
-       "queue-18": 0,
-       "queue-19": 0,
-       "queue-20": 0
+       "queue-1": 0.00025376,
+       "queue-2": 0.03262289,
+       "queue-3": 0.02273125,
+       "queue-4": 0.02021012,
+       "queue-5": 0.00059399,
+       "queue-6": 0.00204415,
+       "queue-7": 0.00033155,
+       "queue-8": 0.00060858,
+       "queue-9": 0.0001632,
+       "queue-10": 0.00593532,
+       "queue-11": 0.00334564,
+       "queue-12": 0.52955549,
+       "queue-13": 0.10996414,
+       "queue-14": 0.02728733,
+       "queue-15": 0.00972606,
+       "queue-16": 0.22081956,
+       "queue-17": 0.00868301,
+       "queue-18": 0.00333207,
+       "queue-19": 0.00015696,
+       "queue-20": 0.00163494
       },
-      "confidence": 0.54979295
+      "confidence": 0.52955549
      }
     }
    ]

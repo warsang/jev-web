@@ -18,4 +18,5 @@ export {
   encodeJuliaQuestions,
   bufferJuliaBatch,
   juliaAnswersFromLogits,
+  juliaDisplayProbabilities,
 } from "./julia/protocol.mjs";

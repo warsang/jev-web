@@ -125,11 +125,14 @@ function serialize(tokenizer, question, stateRendered, special) {
   };
 }
 
-function referencePredict(values) {
+function referenceSoftmax(values) {
   const peak = Math.max(...values);
   const weights = values.map((value) => Math.exp(value - peak));
   const total = weights.reduce((sum, value) => sum + value, 0);
-  const raw = weights.map((value) => value / total);
+  return weights.map((value) => value / total);
+}
+
+function referenceDisplay(raw) {
   const winner = raw.indexOf(Math.max(...raw));
   if (raw[winner] > 0.95 && raw.every((value, i) => i === winner || value < 0.045)) {
     return raw.map((_, i) => Number(i === winner));
@@ -145,8 +148,7 @@ function argmax(values) {
   return best;
 }
 
-function buildAnswer(question, logits) {
-  const probabilities = referencePredict(logits);
+function buildAnswer(question, probabilities) {
   const distribution = Object.fromEntries(
     question.options.map((label, i) => [label, Number(probabilities[i].toFixed(8))]));
   const confidence = Number(Math.max(...probabilities).toFixed(8));
@@ -378,7 +380,9 @@ async function main() {
         logits: [logits],
         questions: [definition.questions[i]],
       });
-      const referenceAnswer = buildAnswer(questions[i], logits);
+      const raw = referenceSoftmax(logits);
+      const referenceAnswer = buildAnswer(questions[i], raw);
+      const display = referenceDisplay(raw);
       if (answers[0].type !== referenceAnswer.type
         || Object.keys(referenceAnswer.probabilities).some((label) =>
           Math.abs(answers[0].probabilities[label] - referenceAnswer.probabilities[label]) > 1e-6)) {
@@ -398,7 +402,8 @@ async function main() {
         markers: row.markers,
         markerMask: row.markers.map(() => 1),
         logits,
-        probabilities: answers[0].probabilities,
+        probabilities: referenceAnswer.probabilities,
+        displayProbabilities: display.map((value) => Number(value.toFixed(8))),
         answer: referenceAnswer,
       });
     }

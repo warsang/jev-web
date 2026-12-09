@@ -54,14 +54,19 @@ The family turns every one of those lossless limits into a `RangeError`:
 
 ```
 weights        = exp(logits - max(logits))
-raw            = weights / sum(weights)
-one-hot        if winner > 0.95 and every other raw < 0.045
-probabilities  = raw with values < 0.01 dropped and renormalised
+probabilities  = weights / sum(weights)
 ```
 
 `choice` returns the winning caller label and its probability. `score`
 returns `sum(p_i * i)` plus the winning level. `noul` returns `p(second slot)`
-(no/yes by default) and the larger slot probability as confidence.
+(no/yes by default) and the larger slot probability as confidence. Every
+`answers[].probabilities` is this full raw distribution and `confidence` is
+its top value.
+
+`juliaDisplayProbabilities(values)` separately reproduces the reference
+`displayProbabilities` UI transform: a winner above 0.95 with every other
+value below 0.045 becomes one-hot, otherwise values below 0.01 are dropped and
+the rest renormalised.
 
 ## Forward strategy
 
@@ -80,7 +85,8 @@ runs `onnxruntime-web` in Node (`numThreads = 1`, wasm paths pointed at
 - the real tokenizer pieces for the question head, every option and the state;
 - the laid-out `ids`, `marker_pos` and `marker_mask`;
 - the real graph `logits` for each single-question forward;
-- the final probabilities and answers.
+- the final raw probabilities, the reference display transform, and the
+  answers.
 
 Before writing, the generator cross-checks the source encoder against an
 independent transcription of `index.js` `serialize()` and checks the answers
@@ -100,10 +106,10 @@ graph call is made.
 ## Exports from `src/julia.mjs`
 
 `createJuliaDecider`, `encodeJuliaQuestions`, `bufferJuliaBatch`,
-`juliaAnswersFromLogits`, `juliaOptionTexts`, `renderJuliaContent`,
-`JULIA_DEFAULT_MODEL`, `JULIA_DEFAULT_REVISION`, `JULIA_DEFAULT_FILE`,
-`JULIA_DEFAULTS`, `JULIA_QTYPE`, `JULIA_QTYPE_NAMES`, `JULIA_MIN_OPTIONS`,
-`JULIA_MAX_OPTIONS`, `JULIA_MAX_LEN`.
+`juliaAnswersFromLogits`, `juliaDisplayProbabilities`, `juliaOptionTexts`,
+`renderJuliaContent`, `JULIA_DEFAULT_MODEL`, `JULIA_DEFAULT_REVISION`,
+`JULIA_DEFAULT_FILE`, `JULIA_DEFAULTS`, `JULIA_QTYPE`, `JULIA_QTYPE_NAMES`,
+`JULIA_MIN_OPTIONS`, `JULIA_MAX_OPTIONS`, `JULIA_MAX_LEN`.
 
 `info` is `{ family: "julia", model, revision, device, maxLen }`.
 
@@ -124,11 +130,17 @@ Coverage: **100% statements, 100% branches, 100% functions, 100% lines** for
 
 - choice 3: `sales`, `p(sales)=0.9235103`, confidence `0.9235103`.
 - noul: `p(yes)=0.05176238`, confidence `0.94823762`.
-- score 5: `3.16835992`, level `critical`, confidence `0.52768215`.
+- score 5: `3.13818384`, level `critical`, confidence `0.52265641`
+  (raw: `cosmetic=0.0095242`, `minor=0.01931327`, `moderate=0.31727344`,
+  `serious=0.13123269`, `critical=0.52265641`).
 
-`unicode-object-state`: `refund`, one-hot after display post-processing.
-`two-option-choice`: `no`, one-hot.
-`twenty-option-choice`: `queue-12`, `p=0.54979295`.
+`unicode-object-state`: `refund`, `p=0.99946526`.
+`two-option-choice`: `no`, `p=0.95698637`.
+`twenty-option-choice`: `queue-12`, `p=0.52955549`.
+
+Calling `juliaDisplayProbabilities` on those raw distributions reproduces the
+reference UI: `refund`/`no` become one-hot, and the score case drops
+`cosmetic=0.0095242` before renormalising.
 
 ## Not done here
 

@@ -196,7 +196,7 @@ export function bufferJuliaBatch(rows, { padMultiple = JULIA_DEFAULTS.padMultipl
   };
 }
 
-function displayProbabilities(values) {
+export function juliaDisplayProbabilities(values) {
   const winner = values.indexOf(Math.max(...values));
   if (values[winner] > 0.95
     && values.every((value, i) => i === winner || value < 0.045)) {
@@ -209,7 +209,7 @@ function displayProbabilities(values) {
 
 function juliaProbabilities(logits, count) {
   const values = Array.from({ length: count }, (_, i) => Number(logits[i]));
-  return displayProbabilities(softmaxWithTemperature(values, 1));
+  return softmaxWithTemperature(values, 1);
 }
 
 function juliaChoiceAnswer(question, probabilities) {
