@@ -31,6 +31,9 @@ import {
   renderDecision3Chat,
   DECISION3_MAX_OPTIONS,
 } from "../src/decision3.mjs";
+import { createDecisionTuneDecider } from "../src/decisiontune.mjs";
+import { createGemmaRouterDecider } from "../src/gemmarouter.mjs";
+import { createDinahDecider } from "../src/dinah.mjs";
 import { fetchCachedJson, fetchOnnxExternalData } from "../src/fetch.mjs";
 
 const fixture = (name) => JSON.parse(readFileSync(
@@ -478,6 +481,125 @@ const RECIPES = [
       });
     },
   },
+  {
+    id: "decisiontune",
+    files: {},
+    make(fetchImpl) {
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      tok.convert_tokens_to_ids = (token) =>
+        ({ "[CLS]": 1, "[SEP]": 2, "[MASK]": 3 })[token] ?? -1;
+      const session = {
+        run: async (inputs) => {
+          const n = inputs.positions.dims[0];
+          const data = new Float32Array(n);
+          data[0] = 5;
+          return { logits: new Tensor("float32", data, [n]) };
+        },
+        release,
+      };
+      return createDecisionTuneDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async () => session,
+      });
+    },
+  },
+  {
+    id: "gemma-router",
+    files: {
+      "router_onnx_config.json": {
+        embed_dim: 4,
+        max_seq_length: 256,
+        decision_temperature: 0.05,
+        null_threshold: 0.58,
+      },
+    },
+    make(fetchImpl) {
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      tok.pad_token_id = 0;
+      const encoder = {
+        run: async (inputs) => {
+          const B = inputs.input_ids.dims[0];
+          const data = new Float32Array(B * 4).fill(0.5);
+          return { embeddings: new Tensor("float32", data, [B, 4]) };
+        },
+        release,
+      };
+      const head = {
+        run: async (inputs) => {
+          const K = inputs.option_embs.dims[1];
+          const logits = new Float32Array(K);
+          logits[0] = 1;
+          return {
+            choice_logits: new Tensor("float32", logits, [1, K]),
+            null_probability: new Tensor("float32", new Float32Array([0.1]), [1]),
+          };
+        },
+        release,
+      };
+      return createGemmaRouterDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async (url) =>
+          (String(url).includes("encoder") ? encoder : head),
+      });
+    },
+  },
+  {
+    id: "dinah",
+    files: {
+      "config.json": {
+        dinah: {
+          opt_token: "[OPT]",
+          opt_token_id: 3,
+          max_length: 8192,
+          pad_multiple: 8,
+          calibration: {
+            temperature: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]],
+            platt: [0.7, -0.1],
+          },
+        },
+      },
+    },
+    make(fetchImpl) {
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      tok.convert_tokens_to_ids = (token) =>
+        ({ "[CLS]": 1, "[SEP]": 2, "[OPT]": 3, "[PAD]": 0 })[token] ?? -1;
+      const session = {
+        run: async (inputs) => {
+          const B = inputs.ids.dims[0];
+          const n = inputs.opt_positions.dims[1];
+          const data = new Float32Array(B * n);
+          for (let b = 0; b < B; b++) data[b * n] = 5;
+          return {
+            logits: new Tensor("float32", data, [B, n]),
+            conf_logit: new Tensor("float32", new Float32Array(B), [B]),
+          };
+        },
+        release,
+      };
+      return createDinahDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async () => session,
+      });
+    },
+  },
 ];
 
 // --------------------------------------------------------------------------
@@ -488,7 +610,11 @@ for (const recipe of RECIPES) {
   test(`offline reload: ${recipe.id} recreates and answers with zero requests`, async () => {
     const warm = [];
     const first = await recipe.make(serve(recipe.files, warm));
-    assert.ok(warm.length > 0, "warm-up fetched the repo's files");
+    if (Object.keys(recipe.files).length > 0) {
+      assert.ok(warm.length > 0, "warm-up fetched the repo's files");
+    } else {
+      assert.deepEqual(warm, [], "this family ships no config file to fetch");
+    }
     const warmResult = await first.decide(STATE, QUESTIONS);
     assert.equal(warmResult.answers.length, QUESTIONS.length);
     await first.dispose();

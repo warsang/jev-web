@@ -11,13 +11,15 @@ calibrated probability distribution per question comes back from a **single
 forward pass**. No server, no API keys, no network calls after the weights are
 cached.
 
-Nine model families ship today — open-jev (fused DeBERTa graph), Laya
+Twelve model families ship today — open-jev (fused DeBERTa graph), Laya
 (ModernBERT encoder + typed head), Strands Decider 2B (Qwen torso + pointer
 head), Bekko System One v0 (Ettin cross-encoder), Decision 2.0 (Qwen3 +
 candidate head), Kev (Qwen3 + pointer head), Vega 0.8B (frozen Qwen3.5
 torso + latent decision-physics engine), clef (Qwen3 torso + joint schema
-head), and Decision 3.0 (d3 code readout) — behind one registry:
-`createDecisionRuntime({ family, fallback })`.
+head), Decision 3.0 (d3 code readout), Dinah-1 (ModernBERT `[OPT]` marker
+readout), DecisionTune 1.0 (ModernBERT-large `[MASK]` readout), and the
+EmbeddingGemma 2 decision router (bi-encoder + set-equivariant head) — behind
+one registry: `createDecisionRuntime({ family, fallback })`.
 
 This is a generic runtime, not a classifier for any particular domain. You bring
 the state text and the questions; the model answers by choosing among the options
@@ -31,16 +33,19 @@ An interactive playground that runs this exact package: type a state, add typed
 questions, and watch the model and a hand-written keyword baseline answer
 side by side. It also counts your actual outbound requests, so the
 "offline / private / no server" claim is checkable rather than asserted. The
-model selector loads **any of the nine registered families** — open-jev by
-default, plus Bekko, Kev, Laya, Decision 2.0/3.0, Vega 0.8B (fused or the
-8-bit split export), clef and Strands Decider — and `?model=<family>`
-deep-links one.
+model selector loads **any of the twelve registered families** — open-jev by
+default, plus Bekko, Dinah, DecisionTune, EmbeddingGemma Router, Kev, Laya,
+Decision 2.0/3.0, Vega 0.8B (fused or the 8-bit split export), clef and
+Strands Decider — and `?model=<family>` deep-links one.
 
 ![jev-web demo: typed decisions vs raw text parsing](https://raw.githubusercontent.com/warsang/jev-web/main/docs/demo.gif)
 
 The picker is part of the demo: every family answers through the same
 `decide()` contract, and the pass counter reports each family's real cost
-(split Vega reads the state once per question, and Laya's q8 web head runs once per question over a single shared encoder pass; the others batch).
+(split Vega reads the state once per question, Laya's q8 web head runs once per
+question over a single shared encoder pass, DecisionTune runs its mask-position
+graph once per question, and gemma-router encodes every text once then runs one
+head per question; the others batch).
 
 ![the demo's model picker answering with Bekko](https://raw.githubusercontent.com/warsang/jev-web/main/docs/demo-model-picker.png)
 
@@ -59,7 +64,7 @@ could not answer the third question at all:
 ```js
 import { createDecider } from "jev-web";
 
-const decider = await createDecider();          // ~340 MB of weights, once (default model; 29 MB - 0.61 GB across families)
+const decider = await createDecider();          // ~340 MB of weights, once (default model; 29 MB - 1.8 GB across families)
 const { answers } = await decider.decide(
   "I was charged twice for the same order.",
   [{ type: "noul", instructions: "The customer is asking for a refund." }],
@@ -210,7 +215,7 @@ const { answers } = await decider.decide(
 | `noul` | exactly 2 (defaults `["no","yes"]`) | `noul` (p of the second option = p(yes)), `confidence` |
 
 Every answer carries the full distribution. `decide()` also returns
-`{ truncated, length }` — one shared rule across all nine families (see
+`{ truncated, length }` - one shared rule across all twelve families (see
 [Truncation](#truncation-one-rule)), not a per-family guess.
 
 ## Backends and quantization
@@ -249,7 +254,7 @@ tries the requested family and then any fallbacks, returning the shared contract
 ```js
 import { createDecisionRuntime, listDecisionFamilies } from "jev-web";
 
-listDecisionFamilies(); // ["open-jev", "laya", "strands-decider", "bekko", "decision2", "kev", "vega", "clef", "decision3"]
+listDecisionFamilies(); // ["open-jev", "laya", "strands-decider", "bekko", "decision2", "kev", "vega", "clef", "decision3", "decisiontune", "gemma-router", "dinah"]
 const runtime = await createDecisionRuntime({
   family: "strands-decider",
   fallback: ["laya", "open-jev"],
@@ -286,8 +291,9 @@ A family that cannot shorten safely does not drop text silently — it throws:
 `max_prefixes`), Strands (shortening the instructions would eat an option),
 Decision 2.0 (a prompt exceeds `maxLength`), Kev (a branch exceeds
 `max_branch_tokens`, or the branches leave no room for the state), the split
-Vega export (a state that does not fit `maxLen`), and Decision 3.0 (a prompt
-exceeds `maxLen`).
+Vega export (a state that does not fit `maxLen`), Decision 3.0 (a prompt
+exceeds `maxLen`), and Dinah, DecisionTune and gemma-router (the laid-out
+sequence or an encoded input exceeds `maxLen`; none of them truncate).
 
 So `truncated === true` means "the answer was produced with less text than I
 sent", and `false` means "the model saw everything" — never a silent maybe.
@@ -734,6 +740,133 @@ Lower-level helpers are exported for custom runtimes:
 `decision3ProbsFromLogits`, `decision3Confidence`, `decision3Answers`,
 `packDecision3Batch`.
 
+## Dinah family (ModernBERT + `[OPT]` marker readout)
+
+`createDinahDecider(options)` runs [Dinah-1](https://huggingface.co/Lukitaduarte/dinah-1)
+(Apache-2.0), a 150M ModernBERT encoder that answers typed questions by scoring
+the hidden state at each option's `[OPT]` marker. One int8 ONNX graph, one
+forward pass for a batch of up to 16 questions:
+
+```js
+import { createDinahDecider } from "jev-web";
+
+const decider = await createDinahDecider({
+  // defaults to Lukitaduarte/dinah-1 @ pinned revision,
+  // onnx/model_int8.onnx (150 MB); onnx/model_8bit.onnx via `file`
+  onProgress: (p) => console.log(p.phase, p.loaded, p.total),
+});
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors the reference `dinah.py`):
+
+- sequence `[CLS] instructions [SEP] state [SEP] ([OPT] option)+`, with
+  `opt_positions` at each `[OPT]` and the row padded to the checkpoint's
+  `pad_multiple` (64) — the graph's block-local attention requires it;
+- graph `ids, pad_mask, opt_positions, opt_mask, qtype → logits [B, n],
+  conf_logit [B]`; each question's logits are divided by the checkpoint's
+  `temperature[qtype][min(max(k,2),9)-2]` before the softmax;
+- confidence is Dinah's calibrated head: `sigmoid(clamp(a·conf_logit + b))`
+  with the `platt` pair from `config.json`'s `dinah.calibration` block
+  (`decider.info.calibrationSource` names the file, or `null` for the pinned
+  defaults);
+- `noul` maps to the reference's false/true slots (the statement is false, or
+  the question's instructions hold); `choice` takes `criteria` as
+  `{label: description}`; `score` returns the expected level index;
+- non-string states, instructions and descriptions render as compact JSON with
+  recursively sorted keys, exactly like the reference `render()`.
+
+Caveat: the int8 graph is not perfectly batch-invariant — a row's probabilities
+can shift slightly when other questions share the batch (the reference batches
+16 as well). `export/dinah/RESUME.md` records the measured single-row and
+batched values; pass `batchSize: 1` when you need the single-row answer exactly.
+
+## DecisionTune family (ModernBERT-large mask readout)
+
+`createDecisionTuneDecider(options)` runs
+[DecisionTune 1.0](https://huggingface.co/decision-tune/decisiontune-1.0)
+(Apache-2.0): a 395M ModernBERT-large encoder with a one-unit linear head. One
+sequence per question, `[CLS] instructions [SEP] ([MASK] option)+ [SEP] state
+[SEP]`, and the head scores the hidden state at each `[MASK]`:
+
+```js
+import { createDecisionTuneDecider } from "jev-web";
+
+const decider = await createDecisionTuneDecider({
+  // defaults to decision-tune/decisiontune-1.0 @ pinned revision,
+  // onnx/model.onnx (1.58 GB fp32)
+});
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors the reference `engine.py`):
+
+- graph `input_ids, attention_mask, positions → logits [n]`; `positions` is a
+  rank-1 int64 vector of the `[MASK]` token indices, so the family runs one
+  question per forward pass (the reference does the same);
+- probabilities are `softmax(logits)` at temperature 1 — DecisionTune ships no
+  calibration temperature, no option filter and no truncation, and refuses a
+  sequence over 8,192 tokens with a `RangeError`;
+- `noul` uses the model card's `yes` / `no` options (rendered in that order, so
+  `noul` is the first softmax slot's probability); `choice` takes `criteria` as
+  `{label: description}`; `score` returns the expected level index;
+- a state may be a string or an object (`key: value | key: value`); the literal
+  special-token spellings (`[MASK]`, `[CLS]`, `[SEP]`, `[PAD]`, `[UNK]`) are
+  stripped from caller text before encoding.
+
+Caveat: the only published graph is the exact fp32 export, 1.58 GB. It loads in
+a browser with WebGPU (and may fail on a 32-bit wasm heap), so the nightly
+parity run drives it through `onnxruntime-node` on a native host.
+
+## gemma-router family (EmbeddingGemma 2 bi-encoder + set-equivariant head)
+
+`createGemmaRouterDecider(options)` runs
+[EmbeddingGemma 2 System-One](https://huggingface.co/Ajeet-001/embeddinggemma2-decision-router),
+a 270M EmbeddingGemma 2 text tower plus a 2-layer set-equivariant decision head
+with a calibrated null gate. Two int8 ONNX graphs: the encoder
+(`input_ids, attention_mask → embeddings [B, 768]`, already mean-pooled and
+L2-normalised) and the head (`query_emb, option_embs → choice_logits,
+null_logits, probabilities, null_probability`):
+
+```js
+import { createGemmaRouterDecider } from "jev-web";
+
+const decider = await createGemmaRouterDecider({
+  // defaults to Ajeet-001/embeddinggemma2-decision-router @ pinned revision,
+  // onnx/encoder_int8.onnx (273 MB) + onnx/decision_head_int8.onnx (12 MB)
+});
+// fp32 alternates: pass encoderFile: "onnx/encoder.onnx",
+// headFile: "onnx/decision_head.onnx"
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors `decision_index_engine.py`):
+
+- the query renders as `task: classification | query: State: {state}\nQuestion:
+  {instructions}` and every option as `title: none | text: {key}` or
+  `title: none | text: {key}: {description}`;
+- every text is encoded once (deduplicated, `batchSize` 32 per encoder pass);
+  the score is `cosine(query, option) / 0.05 + 0.15 · head_choice_logit` for up
+  to 16 options, and `cosine / 0.05` above that (the head is skipped);
+- the reference null gate is applied when an option key or description names an
+  abstention (`none of the above`, `abstain`, `unknown`, …) and at least two
+  in-scope options remain: the null slot's logit becomes
+  `s_max / 0.05 + (0.58 − gate_score) / 0.05`;
+- `choice` answers also carry `nullProbability` from the head; `noul` uses the
+  reference's fixed `False / No` and `True / Yes` option texts; `score` is a
+  jev-web extension over the same scoring path (ordered levels, expected index);
+- an input over 2,048 tokens raises a `RangeError` — the reference never
+  truncates either.
+
+Lower-level helpers are exported for custom runtimes:
+`renderDinahContent`, `encodeDinahQuestions`, `packDinahBatch`,
+`dinahAnswersFromLogits`, `dinahTemperature`, `dinahConfidence`;
+`renderDecisionTuneContent`, `cleanDecisionTuneText`, `renderDecisionTuneState`,
+`renderDecisionTuneOption`, `encodeDecisionTuneQuestion`,
+`decisionTuneAnswersFromLogits`; `renderGemmaRouterQuery`,
+`renderGemmaRouterOption`, `gemmaRouterCriteriaText`, `buildGemmaRouterTexts`,
+`gemmaRouterSims`, `gemmaRouterApplyNullGate`, `gemmaRouterAnswers`.
+
 ## Worker / thread
 
 `jev-web` does not bundle a worker, so hosts can create one the way their
@@ -752,7 +885,9 @@ import { createDecider } from "jev-web";
 - `createLayaDecider(options)` → Laya family: `{ info, decide, dispose }` (same `decide` contract)
 - `createStrandsDecider(options)` → Strands Decider family: `{ info, decide, dispose }` (same `decide` contract)
 - `createBekkoDecider(options)`, `createDecision2Decider(options)`, `createKevDecider(options)`,
-  `createVegaDecider(options)`, `createClefDecider(options)`, `createDecision3Decider(options)` → the same `decide` contract
+  `createVegaDecider(options)`, `createClefDecider(options)`, `createDecision3Decider(options)`,
+  `createDinahDecider(options)`, `createDecisionTuneDecider(options)`,
+  `createGemmaRouterDecider(options)` → the same `decide` contract
 - registry: `registerDecisionFamily`, `createDecisionRuntime`, `listDecisionFamilies`,
   `getDecisionFamily`.
 - fetch layer (what the families cache through): `fetchCachedBytes`,
@@ -779,15 +914,16 @@ TypeScript definitions for the whole surface ship in the package
   skipped, a drift exits non-zero. The baselines cover every family but
   `clef`: its fused fp16 graph loads only inside a browser (onnxruntime-node
   rejects it at load, and the 1.4 GB graph does not fit onnxruntime-web's
-  wasm32 heap on a headless host), so that family reports SKIP for now. Two
+  wasm32 heap on a headless host), so that family reports SKIP for now. Three
   other headless accommodations are worth knowing: `vega` is recorded from its
   split q8 export — the fused fp16 export is 1.7 GB and likewise does not fit
-  the wasm32 heap — and `strands-decider` (1.8 GB) runs through the native
-  onnxruntime-node pinned in the lockfile (the same copy transformers
-  resolves; the wasm32 heap cannot hold the graph). Native CPU inference also
-  rounds differently per host, so the two native families (`open-jev` and
-  `strands-decider`) compare at a 1e-2 tolerance while the deterministic wasm
-  families stay at 1e-4.
+  the wasm32 heap — while `strands-decider` (1.8 GB) and `decisiontune`
+  (1.58 GB fp32) run through the native onnxruntime-node pinned in the
+  lockfile (the same copy transformers resolves; the wasm32 heap cannot hold
+  either graph). Native CPU inference also
+  rounds differently per host, so the native families (`open-jev`,
+  `strands-decider`, `decisiontune`) compare at a 1e-2 tolerance while the
+  deterministic wasm families stay at 1e-4.
 
 ## Demos
 
@@ -841,23 +977,23 @@ penetration testing with proof.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-04` on commit `cc8822c`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-09` on commit `c909b3d`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
-| Coverage (lines) | 95.53% | 93% | ok |
-| Coverage (branches) | 83.82% | 81% | ok |
-| Coverage (functions) | 96.09% | 94% | ok |
-| Coverage (statements) | 95.53% | 93% | ok |
+| Coverage (lines) | 96.37% | 93% | ok |
+| Coverage (branches) | 86.21% | 81% | ok |
+| Coverage (functions) | 95.91% | 94% | ok |
+| Coverage (statements) | 96.37% | 93% | ok |
 | Code health (jev-web) | 91.8 | 89 | ok |
 | Formal properties | 24 | 24 | ok |
 | Runtime monitors | 5 | 5 | ok |
 | Fuzz targets | 4 | 4 | ok |
-| Test files | 27 | 27 | ok |
+| Test files | 30 | 30 | ok |
 | Invariant rules | 7 | 7 | ok |
-| API contract | 1 entrypoints | 190 exports | ok |
+| API contract | 1 entrypoints | 241 exports | ok |
 | State machine (decision-queue) | 2 states | 5 transitions | ok |
-| Ontology: decision families | 9/9 (100.0%) | 100% share | ok |
+| Ontology: decision families | 12/12 (100.0%) | 100% share | ok |
 | Ontology: question kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: answer kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: artifact formats | 4/4 (100.0%) | 100% share | ok |

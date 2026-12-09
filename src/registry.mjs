@@ -88,6 +88,24 @@ import {
   DECISION3_DEFAULT_REVISION,
 } from "./decision3.mjs";
 
+import {
+  createDecisionTuneDecider,
+  DECISIONTUNE_DEFAULT_MODEL,
+  DECISIONTUNE_DEFAULT_REVISION,
+} from "./decisiontune.mjs";
+
+import {
+  createGemmaRouterDecider,
+  GEMMA_ROUTER_DEFAULT_MODEL,
+  GEMMA_ROUTER_DEFAULT_REVISION,
+} from "./gemmarouter.mjs";
+
+import {
+  createDinahDecider,
+  DINAH_DEFAULT_MODEL,
+  DINAH_DEFAULT_REVISION,
+} from "./dinah.mjs";
+
 const families = new Map();
 
 /**
@@ -181,6 +199,30 @@ registerDecisionFamily("decision3", {
     revision: DECISION3_DEFAULT_REVISION,
   },
   create: createDecision3Decider,
+});
+
+registerDecisionFamily("decisiontune", {
+  defaults: {
+    model: DECISIONTUNE_DEFAULT_MODEL,
+    revision: DECISIONTUNE_DEFAULT_REVISION,
+  },
+  create: createDecisionTuneDecider,
+});
+
+registerDecisionFamily("gemma-router", {
+  defaults: {
+    model: GEMMA_ROUTER_DEFAULT_MODEL,
+    revision: GEMMA_ROUTER_DEFAULT_REVISION,
+  },
+  create: createGemmaRouterDecider,
+});
+
+registerDecisionFamily("dinah", {
+  defaults: {
+    model: DINAH_DEFAULT_MODEL,
+    revision: DINAH_DEFAULT_REVISION,
+  },
+  create: createDinahDecider,
 });
 
 /**

@@ -1,6 +1,6 @@
 # Assurance metrics
 
-Measured at `2026-12-04` on commit `cc8822c`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-09` on commit `c909b3d`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 How the score is built: [assurance.md](assurance.md).
 
@@ -8,19 +8,19 @@ How the score is built: [assurance.md](assurance.md).
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
-| Coverage (lines) | 95.53% | 93% | ok |
-| Coverage (branches) | 83.82% | 81% | ok |
-| Coverage (functions) | 96.09% | 94% | ok |
-| Coverage (statements) | 95.53% | 93% | ok |
+| Coverage (lines) | 96.37% | 93% | ok |
+| Coverage (branches) | 86.21% | 81% | ok |
+| Coverage (functions) | 95.91% | 94% | ok |
+| Coverage (statements) | 96.37% | 93% | ok |
 | Code health (jev-web) | 91.8 | 89 | ok |
 | Formal properties | 24 | 24 | ok |
 | Runtime monitors | 5 | 5 | ok |
 | Fuzz targets | 4 | 4 | ok |
-| Test files | 27 | 27 | ok |
+| Test files | 30 | 30 | ok |
 | Invariant rules | 7 | 7 | ok |
-| API contract | 1 entrypoints | 190 exports | ok |
+| API contract | 1 entrypoints | 241 exports | ok |
 | State machine (decision-queue) | 2 states | 5 transitions | ok |
-| Ontology: decision families | 9/9 (100.0%) | 100% share | ok |
+| Ontology: decision families | 12/12 (100.0%) | 100% share | ok |
 | Ontology: question kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: answer kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: artifact formats | 4/4 (100.0%) | 100% share | ok |

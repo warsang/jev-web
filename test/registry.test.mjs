@@ -11,6 +11,9 @@ import {
   listDecisionFamilies,
   getDecisionFamily,
 } from "../src/registry.mjs";
+import { DECISIONTUNE_DEFAULT_MODEL, DECISIONTUNE_DEFAULT_REVISION } from "../src/decisiontune.mjs";
+import { GEMMA_ROUTER_DEFAULT_MODEL, GEMMA_ROUTER_DEFAULT_REVISION } from "../src/gemmarouter.mjs";
+import { DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION } from "../src/dinah.mjs";
 
 function makeRuntime(id, opts) {
   return {
@@ -37,6 +40,20 @@ test("built-in families are registered", () => {
   assert.equal(getDecisionFamily("clef").create.name, "createClefDecider");
   assert.ok(ids.includes("decision3"));
   assert.equal(getDecisionFamily("decision3").create.name, "createDecision3Decider");
+  assert.ok(ids.includes("decisiontune"));
+  assert.equal(getDecisionFamily("decisiontune").create.name, "createDecisionTuneDecider");
+  assert.ok(ids.includes("gemma-router"));
+  assert.equal(getDecisionFamily("gemma-router").create.name, "createGemmaRouterDecider");
+  assert.ok(ids.includes("dinah"));
+  assert.equal(getDecisionFamily("dinah").create.name, "createDinahDecider");
+  for (const [id, model, revision] of [
+    ["dinah", DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION],
+    ["decisiontune", DECISIONTUNE_DEFAULT_MODEL, DECISIONTUNE_DEFAULT_REVISION],
+    ["gemma-router", GEMMA_ROUTER_DEFAULT_MODEL, GEMMA_ROUTER_DEFAULT_REVISION],
+  ]) {
+    assert.equal(getDecisionFamily(id).defaults.model, model, `${id}: pinned model`);
+    assert.equal(getDecisionFamily(id).defaults.revision, revision, `${id}: pinned revision`);
+  }
 });
 
 test("registerDecisionFamily validates descriptors", () => {
