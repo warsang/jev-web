@@ -1,0 +1,842 @@
+{
+ "family": "decisiontune",
+ "model": "decision-tune/decisiontune-1.0",
+ "revision": "fc8bed9a4f8e0f64f2769e761e036b2ae555f78d",
+ "file": "onnx/model.onnx",
+ "maxLen": 8192,
+ "specialTokens": {
+  "cls": 50281,
+  "sep": 50282,
+  "mask": 50284
+ },
+ "provenance": {
+  "generator": "export/decisiontune/make_js_fixtures.mjs",
+  "tokenizer": "@huggingface/transformers AutoTokenizer",
+  "revision": "fc8bed9a4f8e0f64f2769e761e036b2ae555f78d",
+  "model": "decision-tune/decisiontune-1.0",
+  "mode": "graph",
+  "created": "2026-12-09T13:21:31.271Z",
+  "files": {
+   "config.json": "de3aa35c31c0b6a7e1eed42c7f6195d20f6092c9846b1447888e42f914809890",
+   "tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+   "onnx/model.onnx": "cb78a8217d627fd7b17335c5d849184bd470d9c3d4dbc0537de7831162bd4c94"
+  },
+  "runtime": "onnxruntime-node 1.30.0"
+ },
+ "pieces": [
+  [
+   "Which team should handle this customer message?",
+   [
+    7371,
+    2285,
+    943,
+    6016,
+    436,
+    7731,
+    3935,
+    32
+   ]
+  ],
+  [
+   "Billing: charges, refunds, invoices",
+   [
+    35,
+    3867,
+    27,
+    7260,
+    13,
+    1275,
+    41748,
+    13,
+    29838,
+    1271
+   ]
+  ],
+  [
+   "Shipping: delivery, lost or damaged packages",
+   [
+    2809,
+    8201,
+    27,
+    6742,
+    13,
+    3663,
+    390,
+    13572,
+    12149
+   ]
+  ],
+  [
+   "Tech support: bugs, crashes, login problems",
+   [
+    30663,
+    1329,
+    27,
+    19775,
+    13,
+    29212,
+    13,
+    16164,
+    3237
+   ]
+  ],
+  [
+   "The order arrived broken.",
+   [
+    510,
+    1340,
+    7244,
+    7154,
+    15
+   ]
+  ],
+  [
+   "Is the customer asking for a refund?",
+   [
+    2513,
+    253,
+    7731,
+    7004,
+    323,
+    247,
+    23005,
+    32
+   ]
+  ],
+  [
+   "yes",
+   [
+    9820
+   ]
+  ],
+  [
+   "no",
+   [
+    2369
+   ]
+  ],
+  [
+   "The order arrived broken. I want my money back.",
+   [
+    510,
+    1340,
+    7244,
+    7154,
+    15,
+    309,
+    971,
+    619,
+    2583,
+    896,
+    15
+   ]
+  ],
+  [
+   "How urgent is this request?",
+   [
+    2347,
+    21007,
+    310,
+    436,
+    2748,
+    32
+   ]
+  ],
+  [
+   "No urgency",
+   [
+    2302,
+    34623
+   ]
+  ],
+  [
+   "Low",
+   [
+    20357
+   ]
+  ],
+  [
+   "Medium",
+   [
+    46374
+   ]
+  ],
+  [
+   "High",
+   [
+    12412
+   ]
+  ],
+  [
+   "Critical",
+   [
+    42993
+   ]
+  ],
+  [
+   "The payment page shows an error and the customer cannot finish checkout.",
+   [
+    510,
+    7830,
+    3239,
+    2722,
+    271,
+    2228,
+    285,
+    253,
+    7731,
+    2550,
+    8416,
+    36620,
+    15
+   ]
+  ],
+  [
+   "How was it paid?",
+   [
+    2347,
+    369,
+    352,
+    5087,
+    32
+   ]
+  ],
+  [
+   "Store gift card",
+   [
+    15900,
+    9140,
+    3120
+   ]
+  ],
+  [
+   "Credit or debit card",
+   [
+    38482,
+    390,
+    46810,
+    3120
+   ]
+  ],
+  [
+   "cash",
+   [
+    48926
+   ]
+  ],
+  [
+   "order: 42 | product: blender | note: gift card was used | tags: [\"gift\",\"broken\"] | refund: true | amount: 12.5",
+   [
+    2621,
+    27,
+    5976,
+    1040,
+    1885,
+    27,
+    42672,
+    1040,
+    3877,
+    27,
+    9140,
+    3120,
+    369,
+    908,
+    1040,
+    14610,
+    27,
+    15640,
+    72,
+    2094,
+    6624,
+    30229,
+    9686,
+    1040,
+    23005,
+    27,
+    2032,
+    1040,
+    2408,
+    27,
+    1249,
+    15,
+    22
+   ]
+  ],
+  [
+   "What   should   we do?",
+   [
+    1276,
+    50275,
+    11425,
+    50275,
+    664,
+    513,
+    32
+   ]
+  ],
+  [
+   "replace item",
+   [
+    13481,
+    5382
+   ]
+  ],
+  [
+   "Refund   the order",
+   [
+    7676,
+    1504,
+    50275,
+    783,
+    1340
+   ]
+  ],
+  [
+   "Report   says   the   package   arrived   broken.",
+   [
+    20684,
+    50275,
+    84,
+    698,
+    50275,
+    783,
+    50275,
+    10708,
+    50275,
+    274,
+    30487,
+    50275,
+    30229,
+    15
+   ]
+  ]
+ ],
+ "overLong": {
+  "repeat": 9000,
+  "word": "filler ",
+  "instructions": "Which team should handle this?",
+  "options": [
+   "billing",
+   "shipping"
+  ],
+  "length": 9018,
+  "positions": [
+   8,
+   11
+  ],
+  "maxLen": 8192
+ },
+ "cases": [
+  {
+   "name": "choice-3",
+   "state": "The order arrived broken.",
+   "questionDefs": [
+    {
+     "type": "choice",
+     "instructions": "Which team should handle this customer message?",
+     "options": [
+      "billing",
+      "shipping",
+      "tech"
+     ],
+     "criteria": {
+      "billing": "Billing: charges, refunds, invoices",
+      "shipping": "Shipping: delivery, lost or damaged packages",
+      "tech": "Tech support: bugs, crashes, login problems"
+     }
+    }
+   ],
+   "stateText": "The order arrived broken.",
+   "optionTexts": [
+    "Billing: charges, refunds, invoices",
+    "Shipping: delivery, lost or damaged packages",
+    "Tech support: bugs, crashes, login problems"
+   ],
+   "instructions": "Which team should handle this customer message?",
+   "ids": [
+    50281,
+    7371,
+    2285,
+    943,
+    6016,
+    436,
+    7731,
+    3935,
+    32,
+    50282,
+    50284,
+    35,
+    3867,
+    27,
+    7260,
+    13,
+    1275,
+    41748,
+    13,
+    29838,
+    1271,
+    50284,
+    2809,
+    8201,
+    27,
+    6742,
+    13,
+    3663,
+    390,
+    13572,
+    12149,
+    50284,
+    30663,
+    1329,
+    27,
+    19775,
+    13,
+    29212,
+    13,
+    16164,
+    3237,
+    50282,
+    510,
+    1340,
+    7244,
+    7154,
+    15,
+    50282
+   ],
+   "positions": [
+    10,
+    21,
+    31
+   ],
+   "length": 48,
+   "logits": [
+    -2.5173564,
+    -0.32303983,
+    -1.55016851
+   ],
+   "probabilities": [
+    0.07933736,
+    0.71196281,
+    0.20869983
+   ],
+   "answers": [
+    {
+     "type": "choice",
+     "choice": "shipping",
+     "index": 1,
+     "probabilities": {
+      "billing": 0.07933736,
+      "shipping": 0.71196281,
+      "tech": 0.20869983
+     },
+     "confidence": 0.71196281
+    }
+   ],
+   "logitsShape": [
+    3
+   ],
+   "runMs": 631
+  },
+  {
+   "name": "noul",
+   "state": "The order arrived broken. I want my money back.",
+   "questionDefs": [
+    {
+     "type": "noul",
+     "instructions": "Is the customer asking for a refund?",
+     "options": [
+      "no",
+      "yes"
+     ]
+    }
+   ],
+   "stateText": "The order arrived broken. I want my money back.",
+   "optionTexts": [
+    "yes",
+    "no"
+   ],
+   "instructions": "Is the customer asking for a refund?",
+   "ids": [
+    50281,
+    2513,
+    253,
+    7731,
+    7004,
+    323,
+    247,
+    23005,
+    32,
+    50282,
+    50284,
+    9820,
+    50284,
+    2369,
+    50282,
+    510,
+    1340,
+    7244,
+    7154,
+    15,
+    309,
+    971,
+    619,
+    2583,
+    896,
+    15,
+    50282
+   ],
+   "positions": [
+    10,
+    12
+   ],
+   "length": 27,
+   "logits": [
+    2.58929849,
+    -2.9333446
+   ],
+   "probabilities": [
+    0.99602062,
+    0.00397938
+   ],
+   "answers": [
+    {
+     "type": "noul",
+     "noul": 0.99602062,
+     "probabilities": {
+      "no": 0.00397938,
+      "yes": 0.99602062
+     },
+     "confidence": 0.99602062
+    }
+   ],
+   "logitsShape": [
+    2
+   ],
+   "runMs": 895
+  },
+  {
+   "name": "score-5",
+   "state": "The payment page shows an error and the customer cannot finish checkout.",
+   "questionDefs": [
+    {
+     "type": "score",
+     "instructions": "How urgent is this request?",
+     "options": [
+      "No urgency",
+      "Low",
+      "Medium",
+      "High",
+      "Critical"
+     ]
+    }
+   ],
+   "stateText": "The payment page shows an error and the customer cannot finish checkout.",
+   "optionTexts": [
+    "No urgency",
+    "Low",
+    "Medium",
+    "High",
+    "Critical"
+   ],
+   "instructions": "How urgent is this request?",
+   "ids": [
+    50281,
+    2347,
+    21007,
+    310,
+    436,
+    2748,
+    32,
+    50282,
+    50284,
+    2302,
+    34623,
+    50284,
+    20357,
+    50284,
+    46374,
+    50284,
+    12412,
+    50284,
+    42993,
+    50282,
+    510,
+    7830,
+    3239,
+    2722,
+    271,
+    2228,
+    285,
+    253,
+    7731,
+    2550,
+    8416,
+    36620,
+    15,
+    50282
+   ],
+   "positions": [
+    8,
+    11,
+    13,
+    15,
+    17
+   ],
+   "length": 34,
+   "logits": [
+    -0.60813087,
+    -0.30286992,
+    -1.57693386,
+    -2.86912274,
+    -2.64934039
+   ],
+   "probabilities": [
+    0.3366284,
+    0.45679769,
+    0.12776296,
+    0.03509251,
+    0.04371845
+   ],
+   "answers": [
+    {
+     "type": "score",
+     "score": 0.99247492,
+     "level": 1,
+     "legend": {
+      "0": "No urgency",
+      "1": "Low",
+      "2": "Medium",
+      "3": "High",
+      "4": "Critical"
+     },
+     "probabilities": {
+      "0": 0.3366284,
+      "1": 0.45679769,
+      "2": 0.12776296,
+      "3": 0.03509251,
+      "4": 0.04371845
+     },
+     "confidence": 0.45679769
+    }
+   ],
+   "logitsShape": [
+    5
+   ],
+   "runMs": 1422
+  },
+  {
+   "name": "object-state",
+   "state": {
+    "order": 42,
+    "product": "blender",
+    "note": "gift card was used",
+    "tags": [
+     "gift",
+     "broken"
+    ],
+    "refund": true,
+    "amount": 12.5
+   },
+   "questionDefs": [
+    {
+     "type": "choice",
+     "instructions": "How was it paid?",
+     "options": [
+      "gift card",
+      "card",
+      "cash"
+     ],
+     "criteria": {
+      "gift card": "Store gift card",
+      "card": "Credit or debit card",
+      "cash": null
+     }
+    }
+   ],
+   "stateText": "order: 42 | product: blender | note: gift card was used | tags: [\"gift\",\"broken\"] | refund: true | amount: 12.5",
+   "optionTexts": [
+    "Store gift card",
+    "Credit or debit card",
+    "cash"
+   ],
+   "instructions": "How was it paid?",
+   "ids": [
+    50281,
+    2347,
+    369,
+    352,
+    5087,
+    32,
+    50282,
+    50284,
+    15900,
+    9140,
+    3120,
+    50284,
+    38482,
+    390,
+    46810,
+    3120,
+    50284,
+    48926,
+    50282,
+    2621,
+    27,
+    5976,
+    1040,
+    1885,
+    27,
+    42672,
+    1040,
+    3877,
+    27,
+    9140,
+    3120,
+    369,
+    908,
+    1040,
+    14610,
+    27,
+    15640,
+    72,
+    2094,
+    6624,
+    30229,
+    9686,
+    1040,
+    23005,
+    27,
+    2032,
+    1040,
+    2408,
+    27,
+    1249,
+    15,
+    22,
+    50282
+   ],
+   "positions": [
+    7,
+    11,
+    16
+   ],
+   "length": 53,
+   "logits": [
+    -1.15970075,
+    -1.98176742,
+    -3.31039667
+   ],
+   "probabilities": [
+    0.6427043,
+    0.28248292,
+    0.07481279
+   ],
+   "answers": [
+    {
+     "type": "choice",
+     "choice": "gift card",
+     "index": 0,
+     "probabilities": {
+      "gift card": 0.6427043,
+      "card": 0.28248292,
+      "cash": 0.07481279
+     },
+     "confidence": 0.6427043
+    }
+   ],
+   "logitsShape": [
+    3
+   ],
+   "runMs": 944
+  },
+  {
+   "name": "special-tokens",
+   "state": "Report [MASK] says [CLS] the [SEP] package [PAD] arrived [UNK] broken.",
+   "questionDefs": [
+    {
+     "type": "choice",
+     "instructions": "What [MASK] should [CLS] we do?",
+     "options": [
+      "replace_item",
+      "refund"
+     ],
+     "criteria": {
+      "replace_item": null,
+      "refund": "Refund [SEP] the order"
+     }
+    }
+   ],
+   "stateText": "Report [MASK] says [CLS] the [SEP] package [PAD] arrived [UNK] broken.",
+   "optionTexts": [
+    "replace item",
+    "Refund [SEP] the order"
+   ],
+   "instructions": "What [MASK] should [CLS] we do?",
+   "ids": [
+    50281,
+    1276,
+    50275,
+    11425,
+    50275,
+    664,
+    513,
+    32,
+    50282,
+    50284,
+    13481,
+    5382,
+    50284,
+    7676,
+    1504,
+    50275,
+    783,
+    1340,
+    50282,
+    20684,
+    50275,
+    84,
+    698,
+    50275,
+    783,
+    50275,
+    10708,
+    50275,
+    274,
+    30487,
+    50275,
+    30229,
+    15,
+    50282
+   ],
+   "positions": [
+    9,
+    12
+   ],
+   "length": 34,
+   "logits": [
+    -2.46806288,
+    -0.41109228
+   ],
+   "probabilities": [
+    0.11334993,
+    0.88665007
+   ],
+   "answers": [
+    {
+     "type": "choice",
+     "choice": "refund",
+     "index": 1,
+     "probabilities": {
+      "replace_item": 0.11334993,
+      "refund": 0.88665007
+     },
+     "confidence": 0.88665007
+    }
+   ],
+   "logitsShape": [
+    2
+   ],
+   "runMs": 552
+  }
+ ]
+}
