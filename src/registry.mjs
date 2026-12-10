@@ -124,6 +124,18 @@ import {
   STARTLUX_DEFAULT_REVISION,
 } from "./startlux.mjs";
 
+import {
+  createPplxDecider,
+  PPLX_DEFAULT_MODEL,
+  PPLX_DEFAULT_REVISION,
+} from "./pplx.mjs";
+
+import {
+  createJptDecider,
+  JPT_DEFAULT_MODEL,
+  JPT_DEFAULT_REVISION,
+} from "./jpt.mjs";
+
 const families = new Map();
 
 /**
@@ -265,6 +277,22 @@ registerDecisionFamily("startlux", {
     revision: STARTLUX_DEFAULT_REVISION,
   },
   create: createStartLuxDecider,
+});
+
+registerDecisionFamily("pplx", {
+  defaults: {
+    model: PPLX_DEFAULT_MODEL,
+    revision: PPLX_DEFAULT_REVISION,
+  },
+  create: createPplxDecider,
+});
+
+registerDecisionFamily("jpt", {
+  defaults: {
+    model: JPT_DEFAULT_MODEL,
+    revision: JPT_DEFAULT_REVISION,
+  },
+  create: createJptDecider,
 });
 
 /**

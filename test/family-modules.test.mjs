@@ -69,6 +69,14 @@ import * as startLuxConstants from "../src/startlux/constants.mjs";
 import * as startLuxProtocol from "../src/startlux/protocol.mjs";
 import * as startLuxDecider from "../src/startlux/decider.mjs";
 
+import * as pplxConstants from "../src/pplx/constants.mjs";
+import * as pplxProtocol from "../src/pplx/protocol.mjs";
+import * as pplxDecider from "../src/pplx/decider.mjs";
+
+import * as jptConstants from "../src/jpt/constants.mjs";
+import * as jptProtocol from "../src/jpt/protocol.mjs";
+import * as jptDecider from "../src/jpt/decider.mjs";
+
 test("vega split modules keep the protocol and wiring contract", () => {
   assert.equal(vegaConstants.VEGA_DEFAULT_MODEL, "warsang/vega-08b-web");
   assert.equal(vegaConstants.VEGA_QTYPE.choice, 0);
@@ -254,4 +262,22 @@ test("startlux split modules keep the letter-readout contract", () => {
     [0.5, 0.5]);
   assert.equal(typeof startLuxProtocol.buildStartLuxPrompt, "function");
   assert.equal(typeof startLuxDecider.createStartLuxDecider, "function");
+});
+
+test("pplx split modules keep the code-readout contract", () => {
+  assert.equal(pplxConstants.PPLX_MAX_LEN, 2048);
+  assert.equal(pplxConstants.PPLX_CODES.length, 255);
+  assert.equal(pplxProtocol.pplxCodeForIndex(25), "Z");
+  assert.equal(pplxProtocol.pplxCodeForIndex(26), "AA");
+  assert.equal(typeof pplxProtocol.buildPplxPrompt, "function");
+  assert.equal(typeof pplxDecider.createPplxDecider, "function");
+});
+
+test("jpt split modules keep the chat-choice contract", () => {
+  assert.equal(jptConstants.JPT_TEMPERATURE, 1.036);
+  assert.equal(jptConstants.JPT_LETTERS.length, 255);
+  assert.equal(jptProtocol.jptOptionLetters(2).length, 2);
+  assert.equal(typeof jptProtocol.buildJptPrompt, "function");
+  assert.equal(typeof jptProtocol.jptStateInputs, "function");
+  assert.equal(typeof jptDecider.createJptDecider, "function");
 });

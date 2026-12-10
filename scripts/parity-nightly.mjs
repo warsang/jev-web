@@ -137,6 +137,14 @@ const CASES = {
   julia: { state: STATE, questions: QUESTIONS },
   "d1-omni": { state: STATE, questions: QUESTIONS },
   startlux: { state: STATE, questions: QUESTIONS },
+  pplx: {
+    state: STATE, questions: QUESTIONS, tolerance: 1e-2,
+    setup: async () => ({ ort: await nativeOrt() }),
+  },
+  jpt: {
+    state: STATE, questions: QUESTIONS, tolerance: 1e-2,
+    setup: async () => ({ ort: await nativeOrt() }),
+  },
   decisiontune: {
     state: STATE, questions: QUESTIONS, tolerance: 1e-2,
     setup: async () => ({ ort: await nativeOrt() }),
