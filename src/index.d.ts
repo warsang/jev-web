@@ -325,6 +325,15 @@ export function fetchOnnxExternalData(url: string, opts?: {
   force?: boolean;
 }): Promise<{ path: string; data: Uint8Array } | null>;
 
+export function onnxExternalDataLocations(modelBytes: ArrayBuffer | Uint8Array | null): string[];
+
+export function fetchOnnxExternalDataFiles(url: string, opts?: {
+  modelBytes?: ArrayBuffer | Uint8Array | null;
+  fetchImpl?: FetchImpl;
+  onProgress?: ProgressCallback | null;
+  force?: boolean;
+}): Promise<Array<{ path: string; data: Uint8Array }>>;
+
 // ---------------------------------------------------------------------------
 // Laya
 // ---------------------------------------------------------------------------

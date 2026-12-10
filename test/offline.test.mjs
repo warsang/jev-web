@@ -37,7 +37,7 @@ import { createDinahDecider } from "../src/dinah.mjs";
 import { createJuliaDecider } from "../src/julia.mjs";
 import { createD1OmniDecider } from "../src/d1omni.mjs";
 import { createStartLuxDecider } from "../src/startlux.mjs";
-import { fetchCachedJson, fetchOnnxExternalData } from "../src/fetch.mjs";
+import { fetchCachedJson, fetchOnnxExternalData, fetchOnnxExternalDataFiles, onnxExternalDataLocations } from "../src/fetch.mjs";
 
 const fixture = (name) => JSON.parse(readFileSync(
   fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)), "utf8"));
@@ -784,6 +784,69 @@ test("a definite 404 for an optional file is remembered (no re-probe)", async ()
   });
   assert.equal(second.calibration.maxLen, 4096);
   assert.equal(second.source, first.source, "answered from the cache, offline");
+});
+
+function locationEntry(name) {
+  const key = Buffer.from([0x0a, 0x08, ...Buffer.from("location"), 0x12]);
+  const bytes = Buffer.from(name, "latin1");
+  return Buffer.concat([key, Buffer.from([bytes.length]), bytes]);
+}
+
+test("onnxExternalDataLocations reads the shard names a graph declares", () => {
+  const graph = Buffer.concat([
+    Buffer.from([0x00, 0x01]),
+    locationEntry("model_q4.onnx_data"),
+    locationEntry("model_q4.onnx_data_1"),
+    locationEntry("model_q4.onnx_data"),
+  ]);
+  assert.deepEqual(
+    onnxExternalDataLocations(graph),
+    ["model_q4.onnx_data", "model_q4.onnx_data_1"],
+    "names are deduped and keep graph order");
+  assert.deepEqual(onnxExternalDataLocations(null), []);
+  assert.deepEqual(onnxExternalDataLocations(new Uint8Array([1, 2, 3])), []);
+});
+
+test("fetchOnnxExternalDataFiles fetches and caches every declared shard", async () => {
+  const url = "https://example.test/repo/resolve/rev/onnx/model.onnx";
+  const graph = Buffer.concat([locationEntry("model.onnx_data"), locationEntry("model.onnx_data_1")]);
+  const calls = [];
+  const fetchImpl = async (u) => {
+    calls.push(String(u));
+    const body = String(u).endsWith("_1") ? new Uint8Array([2, 2]) : new Uint8Array([1, 1, 1]);
+    return { ok: true, arrayBuffer: async () => body.buffer };
+  };
+  const files = await fetchOnnxExternalDataFiles(url, { modelBytes: graph, fetchImpl });
+  assert.deepEqual(files.map((f) => f.path), ["model.onnx_data", "model.onnx_data_1"]);
+  assert.deepEqual(files.map((f) => Array.from(f.data)), [[1, 1, 1], [2, 2]]);
+  assert.deepEqual(calls, [
+    "https://example.test/repo/resolve/rev/onnx/model.onnx_data",
+    "https://example.test/repo/resolve/rev/onnx/model.onnx_data_1",
+  ]);
+
+  const offline = [];
+  const again = await fetchOnnxExternalDataFiles(url, {
+    modelBytes: graph,
+    fetchImpl: async (u) => {
+      offline.push(String(u));
+      throw new Error("offline");
+    },
+  });
+  assert.deepEqual(again.map((f) => f.path), files.map((f) => f.path));
+  assert.deepEqual(offline, [], "the reload serves both shards from the cache");
+});
+
+test("a graph with no declared shards needs no request at all", async () => {
+  const calls = [];
+  const files = await fetchOnnxExternalDataFiles("https://example.test/repo/resolve/rev/model.onnx", {
+    modelBytes: new Uint8Array([1, 2, 3, 4]),
+    fetchImpl: async (u) => {
+      calls.push(String(u));
+      throw new Error("must not fetch");
+    },
+  });
+  assert.deepEqual(files, []);
+  assert.deepEqual(calls, []);
 });
 
 test("the external-data marker is a query key, not a fragment a cached model can answer", async () => {

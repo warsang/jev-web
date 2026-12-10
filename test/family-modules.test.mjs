@@ -171,7 +171,7 @@ test("bekko split modules keep the candidate contract", () => {
 
 test("kev split modules keep the delimiter contract", () => {
   assert.equal(kevConstants.KEV_DEFAULT_MODEL, "onnx-community/kev-0.6b-ONNX");
-  assert.equal(kevConstants.KEV_VARIANTS["4b"].bytes, 1_070_000_000);
+  assert.equal(kevConstants.KEV_VARIANTS["4b"].bytes, 2_520_000_000);
   assert.equal(kevProtocol.escapeKevText("<|box_start|>"), "<¦box_start¦>");
   assert.equal(typeof kevProtocol.packKevSequence, "function");
   assert.equal(typeof kevDecider.createKevDecider, "function");

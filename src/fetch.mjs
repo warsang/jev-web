@@ -231,6 +231,80 @@ const JSON_404 = "#jev-json-404";
  * @returns {Promise<{path:string, data:Uint8Array}|null>} null when the model
  *   has no external data.
  */
+const EXTERNAL_LOCATION_KEY = Uint8Array.from([
+  0x0a, 0x08, ...new TextEncoder().encode("location"), 0x12,
+]);
+
+function externalDataLocationAt(bytes, index) {
+  let cursor = index + EXTERNAL_LOCATION_KEY.length;
+  let length = 0;
+  let shift = 0;
+  for (;;) {
+    if (cursor >= bytes.length) return null;
+    const byte = bytes[cursor++];
+    length |= (byte & 0x7f) << shift;
+    if (!(byte & 0x80)) break;
+    shift += 7;
+    if (shift > 21) return null;
+  }
+  if (length <= 0 || cursor + length > bytes.length) return null;
+  const name = new TextDecoder().decode(bytes.subarray(cursor, cursor + length));
+  if (name === "" || name.includes("\u0000")) return null;
+  return { name, end: cursor + length };
+}
+
+export function onnxExternalDataLocations(modelBytes) {
+  if (modelBytes === null || modelBytes === undefined || typeof modelBytes.length !== "number") {
+    return [];
+  }
+  const bytes = modelBytes instanceof Uint8Array ? modelBytes : new Uint8Array(modelBytes);
+  const key = EXTERNAL_LOCATION_KEY;
+  const found = new Set();
+  let index = 0;
+  while (index <= bytes.length - key.length) {
+    if (bytes[index] !== key[0]) {
+      index++;
+      continue;
+    }
+    let matched = true;
+    for (let k = 1; k < key.length; k++) {
+      if (bytes[index + k] !== key[k]) {
+        matched = false;
+        break;
+      }
+    }
+    if (!matched) {
+      index++;
+      continue;
+    }
+    const location = externalDataLocationAt(bytes, index);
+    if (location === null) {
+      index++;
+      continue;
+    }
+    found.add(location.name);
+    index = location.end;
+  }
+  return [...found];
+}
+
+export async function fetchOnnxExternalDataFiles(url, {
+  modelBytes = null,
+  fetchImpl = fetch,
+  onProgress = null,
+  force = false,
+} = {}) {
+  const locations = onnxExternalDataLocations(modelBytes);
+  if (locations.length === 0) return [];
+  const files = [];
+  for (const location of locations) {
+    const dataUrl = new URL(location, url).href;
+    const data = await fetchCachedBytes(dataUrl, { fetchImpl, onProgress, force, persist: true });
+    files.push({ path: location, data });
+  }
+  return files;
+}
+
 export async function fetchOnnxExternalData(url, { fetchImpl = fetch, onProgress = null, force = false } = {}) {
   const store = await modelCacheStore();
   const marker = `${url}${url.includes("?") ? "&" : "?"}${NO_EXTERNAL_DATA}`;

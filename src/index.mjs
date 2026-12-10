@@ -317,4 +317,6 @@ export {
   fetchCachedBytes,
   fetchCachedJson,
   fetchOnnxExternalData,
+  fetchOnnxExternalDataFiles,
+  onnxExternalDataLocations,
 } from "./fetch.mjs";
