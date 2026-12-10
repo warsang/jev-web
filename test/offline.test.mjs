@@ -34,6 +34,9 @@ import {
 import { createDecisionTuneDecider } from "../src/decisiontune.mjs";
 import { createGemmaRouterDecider } from "../src/gemmarouter.mjs";
 import { createDinahDecider } from "../src/dinah.mjs";
+import { createJuliaDecider } from "../src/julia.mjs";
+import { createD1OmniDecider } from "../src/d1omni.mjs";
+import { createStartLuxDecider } from "../src/startlux.mjs";
 import { fetchCachedJson, fetchOnnxExternalData } from "../src/fetch.mjs";
 
 const fixture = (name) => JSON.parse(readFileSync(
@@ -592,6 +595,112 @@ const RECIPES = [
         release,
       };
       return createDinahDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async () => session,
+      });
+    },
+  },
+  {
+    id: "julia",
+    files: {},
+    make(fetchImpl) {
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      tok.mask_token = "<mask>";
+      tok.mask_token_id = 3;
+      tok.cls_token_id = 1;
+      tok.sep_token_id = 2;
+      const session = {
+        run: async (inputs) => {
+          const B = inputs.input_ids.dims[0];
+          const K = inputs.marker_pos.dims[1];
+          const data = new Float32Array(B * K);
+          for (let b = 0; b < B; b++) data[b * K] = 2;
+          return { logits: new Tensor("float32", data, [B, K]) };
+        },
+        release,
+      };
+      return createJuliaDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async () => session,
+      });
+    },
+  },
+  {
+    id: "d1-omni",
+    files: {
+      "config.json": { max_position_embeddings: 896 },
+    },
+    make(fetchImpl) {
+      const TOKENS = {
+        "<|startoftext|>": 1,
+        "<|reserved_7|>": 2,
+        "<|reserved_8|>": 3,
+        "<|reserved_9|>": 4,
+        "<|reserved_10|>": 5,
+        "<|reserved_11|>": 6,
+        "<|mask|>": 7,
+        "<|pad|>": 8,
+      };
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      tok.convert_tokens_to_ids = (token) => TOKENS[token] ?? 9;
+      const session = {
+        run: async (inputs) => {
+          const B = inputs.input_ids.dims[0];
+          const K = inputs.marker_pos.dims[1];
+          const data = new Float32Array(B * K);
+          for (let b = 0; b < B; b++) data[b * K] = 2;
+          return { logits: new Tensor("float32", data, [B, K]) };
+        },
+        release,
+      };
+      return createD1OmniDecider({
+        ort: { Tensor },
+        transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
+        device: "wasm",
+        fetchImpl,
+        sessionFactory: async () => session,
+      });
+    },
+  },
+  {
+    id: "startlux",
+    files: {
+      "decision_config.json": {
+        format: "lodestar-letter-readout-v1",
+        letter_token_ids: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57],
+        temperature_by_type: { noul: 1.0411, choice: 1.4364, score: 1.4021 },
+        max_options_per_pass: 26,
+        wide_choice: { group: 25, keep: 3, residual: 0.001 },
+        prompt_attention: "bidirectional",
+      },
+      "config.json": { max_position_embeddings: 262144 },
+    },
+    make(fetchImpl) {
+      const tok = (text) => ({
+        input_ids: { data: BigInt64Array.from(charIds(text), BigInt) },
+      });
+      tok.decode = (ids) => `decoded:${Array.from(ids).join(" ")}`;
+      const session = {
+        run: async () => {
+          const data = new Float32Array(26).fill(-4);
+          data[0] = 4;
+          return { letter_logits: new Tensor("float32", data, [1, 26]) };
+        },
+        release,
+      };
+      return createStartLuxDecider({
         ort: { Tensor },
         transformers: { AutoTokenizer: { from_pretrained: async () => tok } },
         device: "wasm",

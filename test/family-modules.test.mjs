@@ -57,6 +57,18 @@ import * as dinahConstants from "../src/dinah/constants.mjs";
 import * as dinahProtocol from "../src/dinah/protocol.mjs";
 import * as dinahDecider from "../src/dinah/decider.mjs";
 
+import * as juliaConstants from "../src/julia/constants.mjs";
+import * as juliaProtocol from "../src/julia/protocol.mjs";
+import * as juliaDecider from "../src/julia/decider.mjs";
+
+import * as d1OmniConstants from "../src/d1omni/constants.mjs";
+import * as d1OmniProtocol from "../src/d1omni/protocol.mjs";
+import * as d1OmniDecider from "../src/d1omni/decider.mjs";
+
+import * as startLuxConstants from "../src/startlux/constants.mjs";
+import * as startLuxProtocol from "../src/startlux/protocol.mjs";
+import * as startLuxDecider from "../src/startlux/decider.mjs";
+
 test("vega split modules keep the protocol and wiring contract", () => {
   assert.equal(vegaConstants.VEGA_DEFAULT_MODEL, "warsang/vega-08b-web");
   assert.equal(vegaConstants.VEGA_QTYPE.choice, 0);
@@ -213,4 +225,33 @@ test("dinah split modules keep the calibration and marker contract", () => {
   assert.equal(dinahProtocol.dinahConfidence(0, [1, 0]), 0.5);
   assert.equal(typeof dinahProtocol.packDinahBatch, "function");
   assert.equal(typeof dinahDecider.createDinahDecider, "function");
+});
+
+test("julia split modules keep the marker and display contract", () => {
+  assert.equal(juliaConstants.JULIA_QTYPE.score, 1);
+  assert.equal(juliaConstants.JULIA_MAX_OPTIONS, 20);
+  assert.equal(juliaProtocol.renderJuliaContent({ b: 1, a: [true, null] }), '{"b": 1, "a": [true, null]}');
+  assert.deepEqual(juliaProtocol.juliaOptionTexts({ type: "noul" }), ["no", "yes"]);
+  assert.deepEqual(juliaProtocol.juliaDisplayProbabilities([0.97, 0.02, 0.01]), [1, 0, 0]);
+  assert.equal(typeof juliaProtocol.bufferJuliaBatch, "function");
+  assert.equal(typeof juliaDecider.createJuliaDecider, "function");
+});
+
+test("d1-omni split modules keep the reserved-token contract", () => {
+  assert.equal(d1OmniConstants.D1OMNI_MAX_POSITIONS, 896);
+  assert.equal(d1OmniConstants.D1OMNI_RESERVED.decide, "<|reserved_11|>");
+  assert.equal(d1OmniProtocol.renderD1OmniContent({ b: 1 }), '{"b": 1}');
+  assert.equal(typeof d1OmniProtocol.buildD1OmniPrompt, "function");
+  assert.equal(typeof d1OmniDecider.createD1OmniDecider, "function");
+});
+
+test("startlux split modules keep the letter-readout contract", () => {
+  assert.equal(startLuxConstants.STARTLUX_MAX_OPTIONS, 26);
+  assert.equal(startLuxConstants.STARTLUX_LETTER_TOKEN_IDS.length, 26);
+  assert.equal(startLuxProtocol.startLuxLetterIndex("B"), 1);
+  assert.deepEqual(
+    startLuxProtocol.startLuxProbabilities([0, 0], 1),
+    [0.5, 0.5]);
+  assert.equal(typeof startLuxProtocol.buildStartLuxPrompt, "function");
+  assert.equal(typeof startLuxDecider.createStartLuxDecider, "function");
 });

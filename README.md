@@ -11,15 +11,17 @@ calibrated probability distribution per question comes back from a **single
 forward pass**. No server, no API keys, no network calls after the weights are
 cached.
 
-Twelve model families ship today — open-jev (fused DeBERTa graph), Laya
+Fifteen model families ship today — open-jev (fused DeBERTa graph), Laya
 (ModernBERT encoder + typed head), Strands Decider 2B (Qwen torso + pointer
 head), Bekko System One v0 (Ettin cross-encoder), Decision 2.0 (Qwen3 +
 candidate head), Kev (Qwen3 + pointer head), Vega 0.8B (frozen Qwen3.5
 torso + latent decision-physics engine), clef (Qwen3 torso + joint schema
 head), Decision 3.0 (d3 code readout), Dinah-1 (ModernBERT `[OPT]` marker
-readout), DecisionTune 1.0 (ModernBERT-large `[MASK]` readout), and the
-EmbeddingGemma 2 decision router (bi-encoder + set-equivariant head) — behind
-one registry: `createDecisionRuntime({ family, fallback })`.
+readout), DecisionTune 1.0 (ModernBERT-large `[MASK]` readout), the
+EmbeddingGemma 2 decision router (bi-encoder + set-equivariant head),
+Julia 1 (marker readout), d1-omni 600M (LFM2.5 encoder + marker head), and
+StartLux-Decision 0.8B (A–Z letter readout) — behind one registry:
+`createDecisionRuntime({ family, fallback })`.
 
 This is a generic runtime, not a classifier for any particular domain. You bring
 the state text and the questions; the model answers by choosing among the options
@@ -33,10 +35,10 @@ An interactive playground that runs this exact package: type a state, add typed
 questions, and watch the model and a hand-written keyword baseline answer
 side by side. It also counts your actual outbound requests, so the
 "offline / private / no server" claim is checkable rather than asserted. The
-model selector loads **any of the twelve registered families** — open-jev by
-default, plus Bekko, Dinah, DecisionTune, EmbeddingGemma Router, Kev, Laya,
-Decision 2.0/3.0, Vega 0.8B (fused or the 8-bit split export), clef and
-Strands Decider — and `?model=<family>` deep-links one.
+model selector loads **any of the fifteen registered families** — open-jev by
+default, plus Bekko, Dinah, d1-omni, DecisionTune, EmbeddingGemma Router, Julia,
+Kev, Laya, StartLux, Decision 2.0/3.0, Vega 0.8B (fused or the 8-bit split
+export), clef and Strands Decider — and `?model=<family>` deep-links one.
 
 ![jev-web demo: typed decisions vs raw text parsing](https://raw.githubusercontent.com/warsang/jev-web/main/docs/demo.gif)
 
@@ -254,7 +256,7 @@ tries the requested family and then any fallbacks, returning the shared contract
 ```js
 import { createDecisionRuntime, listDecisionFamilies } from "jev-web";
 
-listDecisionFamilies(); // ["open-jev", "laya", "strands-decider", "bekko", "decision2", "kev", "vega", "clef", "decision3", "decisiontune", "gemma-router", "dinah"]
+listDecisionFamilies(); // ["open-jev", "laya", "strands-decider", "bekko", "decision2", "kev", "vega", "clef", "decision3", "decisiontune", "gemma-router", "dinah", "julia", "d1-omni", "startlux"]
 const runtime = await createDecisionRuntime({
   family: "strands-decider",
   fallback: ["laya", "open-jev"],
@@ -293,7 +295,9 @@ Decision 2.0 (a prompt exceeds `maxLength`), Kev (a branch exceeds
 `max_branch_tokens`, or the branches leave no room for the state), the split
 Vega export (a state that does not fit `maxLen`), Decision 3.0 (a prompt
 exceeds `maxLen`), and Dinah, DecisionTune and gemma-router (the laid-out
-sequence or an encoded input exceeds `maxLen`; none of them truncate).
+sequence or an encoded input exceeds `maxLen`; none of them truncate), Julia
+(more than 20 options, an over-long option or a state that does not fit), d1-omni
+(the 896-position window), and StartLux (the checkpoint's context window).
 
 So `truncated === true` means "the answer was produced with less text than I
 sent", and `false` means "the model saw everything" — never a silent maybe.
@@ -867,6 +871,116 @@ Lower-level helpers are exported for custom runtimes:
 `renderGemmaRouterOption`, `gemmaRouterCriteriaText`, `buildGemmaRouterTexts`,
 `gemmaRouterSims`, `gemmaRouterApplyNullGate`, `gemmaRouterAnswers`.
 
+## Julia family (marker readout, WebGPU-native export)
+
+`createJuliaDecider(options)` runs [Julia 1](https://huggingface.co/SupersonicLabs/Julia-1-ONNX)
+(Apache-2.0), a 141M typed-decision model shipped as a 3 MB ONNX graph plus a
+551 MB external weight file, with a browser WebGPU runtime in the same repo:
+
+```js
+import { createJuliaDecider } from "jev-web";
+
+const decider = await createJuliaDecider({
+  // defaults to SupersonicLabs/Julia-1-ONNX @ pinned revision
+  onProgress: (p) => console.log(p.phase, p.loaded, p.total),
+});
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors the repo's `index.js`):
+
+- head text `${type} question: …`, every option as `" " + option`, the state as
+  Python-style JSON (or its text), `<mask>` markers at each option, then the
+  full `[CLS] head [SEP] markers [SEP] state [SEP]` sequence;
+- graph `input_ids, attention_mask, marker_pos, marker_mask, qtype → logits`;
+  qtype `choice` 0 / `score` 1 / `noul` 2; softmax at temperature 1;
+- display post-processing (one-hot above 0.95, drop below 0.01) stays out of the
+  answer contract — `answers[].probabilities` is the full distribution, and
+  `juliaDisplayProbabilities()` reproduces the reference UI on request;
+- 2–20 options per question, an over-long option, a state that does not fit or a
+  question that overflows the 1,024-token window raises `RangeError`; nothing is
+  truncated.
+
+## d1-omni family (LFM2.5 encoder + `<mask>` decision head)
+
+`createD1OmniDecider(options)` runs
+[d1-omni-600M](https://huggingface.co/onnx-community/d1-omni-600M-ONNX) (LFM Open
+License v1.0), a 587M decision model: a bidirectional LFM2.5-Encoder-350M trunk
+with a head that scores a `<mask>` marker per option — text decisions in one
+forward pass, 244 MB at q4:
+
+```js
+import { createD1OmniDecider } from "jev-web";
+
+const decider = await createD1OmniDecider({
+  // defaults to onnx-community/d1-omni-600M-ONNX @ pinned revision,
+  // onnx/model_q4.onnx (244 MB); onnx/model_quantized.onnx (q8, 406 MB)
+});
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors the upstream `prompt.py`):
+
+- `[BOS] <|reserved_7|> state <|reserved_8|> question` then
+  `<|reserved_9|><|mask|> option <|reserved_10|>` per option and
+  `<|reserved_11|>`; `marker_pos` points at each `[mask]`, `qtype` is
+  choice 0 / score 1 / noul 2, `prefix_len` is 0 for text, and the window is 896
+  positions;
+- no temperature is applied; `choice` uses the caller's option order with
+  `criteria` descriptions, `noul` maps to the fixed false/true slots, `score`
+  returns the expected level index;
+- text only: the vision (SigLIP2) and audio (FastConformer) encoders and the
+  split `embed_tokens`/`decision` graphs are out of scope;
+- over-long input raises `RangeError`.
+
+## StartLux family (A–Z letter readout)
+
+`createStartLuxDecider(options)` runs
+[StartLux-Decision v1.1 0.8B](https://huggingface.co/QCTech/StartLux-Decision-v1.1-0.8B-Instant-ONNX)
+(unofficial ONNX conversion; upstream weights CC-BY-NC-4.0): a Qwen3.5-0.8B
+Instant model with full bidirectional attention, read out as the logits of the
+option letters A…Z at the last prompt position:
+
+```js
+import { createStartLuxDecider } from "jev-web";
+
+const decider = await createStartLuxDecider({
+  // defaults to QCTech/StartLux-Decision-v1.1-0.8B-Instant-ONNX @ pinned revision,
+  // onnx/model_q4.onnx (566 MB); q4f16 and fp16 are WebGPU-only alternates
+});
+const { answers } = await decider.decide(stateText, questions);
+```
+
+Protocol implemented here (mirrors the official prompt builder and the demo
+Space's `startlux.js`, byte-identical on 61 reference prompts):
+
+- the prompt is the checkpoint's Qwen chat template with thinking disabled, the
+  state (with `_index` annotations on long lists), the criterion and the listed
+  options; no attention mask — the graph reads the prompt bidirectionally;
+- one forward per question returns 26 letter logits; the per-type temperature
+  (`choice` 1.4364, `score` 1.4021, `noul` 1.0411) and a softmax over the listed
+  options give the distribution;
+- up to 26 options per pass; wider choices run the reference knockout (25-option
+  groups, keep 3 per group, 0.001 mass on the residue) over several forwards;
+- `choice` keyed by caller labels, `score` as the expected level index, `noul` as
+  p(true); an over-long prompt raises `RangeError`.
+
+## External weights and the ONNX runtime build
+
+Julia, d1-omni and StartLux publish their weights as an `…onnx_data` sibling
+file. In a browser these families import `onnxruntime-web/wasm` rather than the
+WebGPU bundle, because the WebGPU bundle cannot mount external weight files
+(`Module.MountedFiles is not available`); they therefore report `device: "wasm"`
+and accept an injected `ort` if your host ships a build that can mount them.
+Hosts that want WebGPU for these checkpoints must inject such a build and the
+external data themselves. Node resolves the default `onnxruntime-web` entry,
+which mounts the same files.
+
+`fetchOnnxExternalData` also remembers a definite "no external data" answer in
+the Cache API under a marker URL; the marker now carries a query string, because
+Cache API keys drop URL fragments and the old fragment-based marker collided
+with the cached model file and suppressed the weight download.
+
 ## Worker / thread
 
 `jev-web` does not bundle a worker, so hosts can create one the way their
@@ -887,7 +1001,8 @@ import { createDecider } from "jev-web";
 - `createBekkoDecider(options)`, `createDecision2Decider(options)`, `createKevDecider(options)`,
   `createVegaDecider(options)`, `createClefDecider(options)`, `createDecision3Decider(options)`,
   `createDinahDecider(options)`, `createDecisionTuneDecider(options)`,
-  `createGemmaRouterDecider(options)` → the same `decide` contract
+  `createGemmaRouterDecider(options)`, `createJuliaDecider(options)`,
+  `createD1OmniDecider(options)`, `createStartLuxDecider(options)` → the same `decide` contract
 - registry: `registerDecisionFamily`, `createDecisionRuntime`, `listDecisionFamilies`,
   `getDecisionFamily`.
 - fetch layer (what the families cache through): `fetchCachedBytes`,
@@ -923,7 +1038,10 @@ TypeScript definitions for the whole surface ship in the package
   either graph). Native CPU inference also
   rounds differently per host, so the native families (`open-jev`,
   `strands-decider`, `decisiontune`) compare at a 1e-2 tolerance while the
-  deterministic wasm families stay at 1e-4.
+  deterministic wasm families stay at 1e-4. The three external-weight families
+  (`julia`, `d1-omni`, `startlux`) record through the default Node ORT entry,
+  which mounts the `.onnx_data` sibling; their browser path uses the wasm-only
+  bundle (see [External weights](#external-weights-and-the-onnx-runtime-build)).
 
 ## Demos
 
@@ -977,23 +1095,23 @@ penetration testing with proof.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-09` on commit `c909b3d`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-10` on commit `11a9c50`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
-| Coverage (lines) | 96.37% | 93% | ok |
-| Coverage (branches) | 86.21% | 81% | ok |
-| Coverage (functions) | 95.91% | 94% | ok |
-| Coverage (statements) | 96.37% | 93% | ok |
+| Coverage (lines) | 97.05% | 93% | ok |
+| Coverage (branches) | 89.28% | 81% | ok |
+| Coverage (functions) | 96.74% | 94% | ok |
+| Coverage (statements) | 97.05% | 93% | ok |
 | Code health (jev-web) | 91.8 | 89 | ok |
 | Formal properties | 24 | 24 | ok |
 | Runtime monitors | 5 | 5 | ok |
 | Fuzz targets | 4 | 4 | ok |
-| Test files | 30 | 30 | ok |
+| Test files | 33 | 33 | ok |
 | Invariant rules | 7 | 7 | ok |
-| API contract | 1 entrypoints | 241 exports | ok |
+| API contract | 1 entrypoints | 292 exports | ok |
 | State machine (decision-queue) | 2 states | 5 transitions | ok |
-| Ontology: decision families | 12/12 (100.0%) | 100% share | ok |
+| Ontology: decision families | 15/15 (100.0%) | 100% share | ok |
 | Ontology: question kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: answer kinds | 3/3 (100.0%) | 100% share | ok |
 | Ontology: artifact formats | 4/4 (100.0%) | 100% share | ok |

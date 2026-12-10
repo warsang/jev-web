@@ -1277,6 +1277,282 @@
           "[CLS]Which product area is the message about?[SEP][MASK]fees & charges[MASK]pin & security[MASK]refund & dispute[MASK]top-up[SEP]I was charged twice for the same order and nobody answers my emails. I want my money back now.[SEP]"
         ]
       }
+    },
+    "julia": {
+      "family": "julia",
+      "recorded": "2026-12-09T23:36:27.226Z",
+      "info": {
+        "family": "julia",
+        "model": "SupersonicLabs/Julia-1-ONNX",
+        "revision": "82a2fadf8fccfccdc5fd4e1009ba8f1a265eb7a8",
+        "device": "wasm",
+        "maxLen": 1024
+      },
+      "options": null,
+      "state": "I was charged twice for the same order and nobody answers my emails. I want my money back now.",
+      "questions": [
+        {
+          "type": "choice",
+          "instructions": "Which product area is the message about?",
+          "options": [
+            "fees & charges",
+            "pin & security",
+            "refund & dispute",
+            "top-up"
+          ]
+        },
+        {
+          "type": "noul",
+          "instructions": "The customer is asking for a refund."
+        },
+        {
+          "type": "score",
+          "instructions": "How positive is the sentiment of this message?",
+          "options": [
+            "very negative",
+            "negative",
+            "neutral",
+            "positive",
+            "very positive"
+          ]
+        }
+      ],
+      "result": {
+        "answers": [
+          {
+            "type": "choice",
+            "choice": "refund & dispute",
+            "index": 2,
+            "probabilities": {
+              "fees & charges": 0.319226418096315,
+              "pin & security": 0.000024470890347267665,
+              "refund & dispute": 0.6806540042057165,
+              "top-up": 0.000095106807621169
+            },
+            "confidence": 0.6806540042057165
+          },
+          {
+            "type": "noul",
+            "noul": 0.16733141780326907,
+            "probabilities": {
+              "no": 0.8326685821967309,
+              "yes": 0.16733141780326907
+            },
+            "confidence": 0.8326685821967309
+          },
+          {
+            "type": "score",
+            "score": 2.8693552192688534,
+            "level": 3,
+            "probabilities": {
+              "very negative": 0.00015394719476400363,
+              "negative": 0.06669495876241917,
+              "neutral": 0.0008495413536695944,
+              "positive": 0.9282450329574936,
+              "very positive": 0.004056519731653532
+            },
+            "confidence": 0.9282450329574936
+          }
+        ],
+        "truncated": false,
+        "length": 52,
+        "prompts": [
+          "<bos> choice question: Which product area is the message about?<eos><mask> fees & charges<mask> pin & security<mask> refund & dispute<mask> top-up<eos> I was charged twice for the same order and nobody answers my emails. I want my money back now.<eos>"
+        ]
+      }
+    },
+    "d1-omni": {
+      "family": "d1-omni",
+      "recorded": "2026-12-09T23:37:17.285Z",
+      "info": {
+        "family": "d1-omni",
+        "model": "onnx-community/d1-omni-600M-ONNX",
+        "revision": "4ebc1b97bf1477485371c79d1cf8d5e4e8eebfa0",
+        "file": "onnx/model_q4.onnx",
+        "device": "wasm",
+        "maxLen": 896,
+        "configSource": "https://huggingface.co/onnx-community/d1-omni-600M-ONNX/resolve/4ebc1b97bf1477485371c79d1cf8d5e4e8eebfa0/config.json"
+      },
+      "options": null,
+      "state": "I was charged twice for the same order and nobody answers my emails. I want my money back now.",
+      "questions": [
+        {
+          "type": "choice",
+          "instructions": "Which product area is the message about?",
+          "options": [
+            "fees & charges",
+            "pin & security",
+            "refund & dispute",
+            "top-up"
+          ]
+        },
+        {
+          "type": "noul",
+          "instructions": "The customer is asking for a refund."
+        },
+        {
+          "type": "score",
+          "instructions": "How positive is the sentiment of this message?",
+          "options": [
+            "very negative",
+            "negative",
+            "neutral",
+            "positive",
+            "very positive"
+          ]
+        }
+      ],
+      "result": {
+        "answers": [
+          {
+            "type": "choice",
+            "choice": "refund & dispute",
+            "index": 2,
+            "probabilities": {
+              "fees & charges": 0.03453166213360875,
+              "pin & security": 1.456203010399512e-8,
+              "refund & dispute": 0.9654624444652037,
+              "top-up": 0.000005878839157413698
+            },
+            "confidence": 0.9654624444652037
+          },
+          {
+            "type": "noul",
+            "noul": 0.9995039683140879,
+            "probabilities": {
+              "no": 0.0004960316859121282,
+              "yes": 0.9995039683140879
+            },
+            "confidence": 0.9995039683140879
+          },
+          {
+            "type": "score",
+            "score": 0.6984811464881061,
+            "level": 1,
+            "legend": {
+              "0": "very negative",
+              "1": "negative",
+              "2": "neutral",
+              "3": "positive",
+              "4": "very positive"
+            },
+            "probabilities": {
+              "0": 0.42806127760909424,
+              "1": 0.4472218545502683,
+              "2": 0.12289362469241837,
+              "3": 0.001820930039875067,
+              "4": 0.000002313108343939828
+            },
+            "confidence": 0.4472218545502683
+          }
+        ],
+        "truncated": false,
+        "length": 76,
+        "prompts": [
+          "<|startoftext|><|reserved_7|>I was charged twice for the same order and nobody answers my emails. I want my money back now.<|reserved_8|>Which product area is the message about?<|reserved_9|><|mask|> fees & charges<|reserved_10|><|reserved_9|><|mask|> pin & security<|reserved_10|><|reserved_9|><|mask|> refund & dispute<|reserved_10|><|reserved_9|><|mask|> top-up<|reserved_10|><|reserved_11|>",
+          "<|startoftext|><|reserved_7|>I was charged twice for the same order and nobody answers my emails. I want my money back now.<|reserved_8|>The customer is asking for a refund.<|reserved_9|><|mask|> false: no, the statement does not hold<|reserved_10|><|reserved_9|><|mask|> true: yes, the statement holds<|reserved_10|><|reserved_11|>",
+          "<|startoftext|><|reserved_7|>I was charged twice for the same order and nobody answers my emails. I want my money back now.<|reserved_8|>How positive is the sentiment of this message?<|reserved_9|><|mask|> level 0: very negative<|reserved_10|><|reserved_9|><|mask|> level 1: negative<|reserved_10|><|reserved_9|><|mask|> level 2: neutral<|reserved_10|><|reserved_9|><|mask|> level 3: positive<|reserved_10|><|reserved_9|><|mask|> level 4: very positive<|reserved_10|><|reserved_11|>"
+        ]
+      }
+    },
+    "startlux": {
+      "family": "startlux",
+      "recorded": "2026-12-10T01:03:13.602Z",
+      "info": {
+        "family": "startlux",
+        "model": "QCTech/StartLux-Decision-v1.1-0.8B-Instant-ONNX",
+        "revision": "af15425c4957e88351f6cb98e12af6b7f6daa28f",
+        "file": "onnx/model_q4.onnx",
+        "device": "wasm",
+        "maxLen": 262144,
+        "temperatures": {
+          "noul": 1.0411,
+          "choice": 1.4364,
+          "score": 1.4021
+        },
+        "configSource": "https://huggingface.co/QCTech/StartLux-Decision-v1.1-0.8B-Instant-ONNX/resolve/af15425c4957e88351f6cb98e12af6b7f6daa28f/decision_config.json"
+      },
+      "options": null,
+      "state": "I was charged twice for the same order and nobody answers my emails. I want my money back now.",
+      "questions": [
+        {
+          "type": "choice",
+          "instructions": "Which product area is the message about?",
+          "options": [
+            "fees & charges",
+            "pin & security",
+            "refund & dispute",
+            "top-up"
+          ]
+        },
+        {
+          "type": "noul",
+          "instructions": "The customer is asking for a refund."
+        },
+        {
+          "type": "score",
+          "instructions": "How positive is the sentiment of this message?",
+          "options": [
+            "very negative",
+            "negative",
+            "neutral",
+            "positive",
+            "very positive"
+          ]
+        }
+      ],
+      "result": {
+        "answers": [
+          {
+            "type": "choice",
+            "choice": "refund & dispute",
+            "index": 2,
+            "probabilities": {
+              "fees & charges": 0.1700389622611841,
+              "pin & security": 0.0011031764795571815,
+              "refund & dispute": 0.8261847926735256,
+              "top-up": 0.002673068585733206
+            },
+            "confidence": 0.7682463902313675
+          },
+          {
+            "type": "noul",
+            "noul": 0.9927372243008507,
+            "probabilities": {
+              "no": 0.00726277569914945,
+              "yes": 0.9927372243008507
+            },
+            "confidence": 0.9927372243008507
+          },
+          {
+            "type": "score",
+            "score": 0.4604656879524752,
+            "level": 0,
+            "legend": {
+              "0": "very negative",
+              "1": "negative",
+              "2": "neutral",
+              "3": "positive",
+              "4": "very positive"
+            },
+            "probabilities": {
+              "0": 0.6213672134137767,
+              "1": 0.31651961446676746,
+              "2": 0.04797897495190202,
+              "3": 0.008548665088311522,
+              "4": 0.0055855320792423
+            },
+            "confidence": 0.6162785933729373
+          }
+        ],
+        "truncated": false,
+        "length": 303,
+        "prompts": [
+          "<|im_start|>system\nApply the criterion to the evidence. Choose exactly one listed option. Answer with its letter only.<|im_end|>\n<|im_start|>user\nEvidence:\nI was charged twice for the same order and nobody answers my emails. I want my money back now.\n\nQuestion: Which product area is the message about?\nOptions:\nA) fees & charges\nB) pin & security\nC) refund & dispute\nD) top-up<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "<|im_start|>system\nApply the criterion to the evidence. Choose exactly one listed option. Answer with its letter only.<|im_end|>\n<|im_start|>user\nEvidence:\nI was charged twice for the same order and nobody answers my emails. I want my money back now.\n\nQuestion: The customer is asking for a refund.\nOptions:\nA) yes\nB) no<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "<|im_start|>system\nApply the criterion to the evidence. Choose exactly one listed option. Answer with its letter only.<|im_end|>\n<|im_start|>user\nEvidence:\nI was charged twice for the same order and nobody answers my emails. I want my money back now.\n\nQuestion: How positive is the sentiment of this message?\nOptions:\nA) 0: very negative\nB) 1: negative\nC) 2: neutral\nD) 3: positive\nE) 4: very positive<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        ]
+      }
     }
   }
 }

@@ -15,7 +15,10 @@
         "decision3",
         "decisiontune",
         "gemma-router",
-        "dinah"
+        "dinah",
+        "julia",
+        "d1-omni",
+        "startlux"
       ],
       "coveredBy": ["src/registry.mjs"],
       "discover": {

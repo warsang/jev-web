@@ -68,7 +68,11 @@ async function openD1OmniRuntime(opts = {}) {
     maxLen = null,
     scope = globalThis,
   } = opts;
-  const ortMod = ort ?? (await import("onnxruntime-web"));
+  const builtinOrt = ort == null;
+  const nodeRuntime = typeof process !== "undefined" && process.versions?.node != null;
+  const ortMod = ort ?? (nodeRuntime
+    ? await import("onnxruntime-web")
+    : await import("onnxruntime-web/wasm"));
   const tf = transformers ?? (await import("@huggingface/transformers"));
   if (wasmPaths) {
     try {
@@ -77,9 +81,11 @@ async function openD1OmniRuntime(opts = {}) {
       reportOptionalFailure(error);
     }
   }
-  const resolvedDevice = device !== "auto"
-    ? device
-    : (scope?.navigator?.gpu ? "webgpu" : "wasm");
+  const resolvedDevice = builtinOrt
+    ? "wasm"
+    : device !== "auto"
+      ? device
+      : (scope?.navigator?.gpu ? "webgpu" : "wasm");
   const executionProviders = resolvedDevice === "webgpu" ? ["webgpu", "wasm"] : ["wasm"];
 
   const configUrl = hfUrl(model, revision, "config.json");
