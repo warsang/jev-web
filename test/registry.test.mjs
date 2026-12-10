@@ -14,6 +14,9 @@ import {
 import { DECISIONTUNE_DEFAULT_MODEL, DECISIONTUNE_DEFAULT_REVISION } from "../src/decisiontune.mjs";
 import { GEMMA_ROUTER_DEFAULT_MODEL, GEMMA_ROUTER_DEFAULT_REVISION } from "../src/gemmarouter.mjs";
 import { DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION } from "../src/dinah.mjs";
+import { JULIA_DEFAULT_MODEL, JULIA_DEFAULT_REVISION } from "../src/julia.mjs";
+import { D1OMNI_DEFAULT_MODEL, D1OMNI_DEFAULT_REVISION } from "../src/d1omni.mjs";
+import { STARTLUX_DEFAULT_MODEL, STARTLUX_DEFAULT_REVISION } from "../src/startlux.mjs";
 
 function makeRuntime(id, opts) {
   return {
@@ -46,10 +49,19 @@ test("built-in families are registered", () => {
   assert.equal(getDecisionFamily("gemma-router").create.name, "createGemmaRouterDecider");
   assert.ok(ids.includes("dinah"));
   assert.equal(getDecisionFamily("dinah").create.name, "createDinahDecider");
+  assert.ok(ids.includes("julia"));
+  assert.equal(getDecisionFamily("julia").create.name, "createJuliaDecider");
+  assert.ok(ids.includes("d1-omni"));
+  assert.equal(getDecisionFamily("d1-omni").create.name, "createD1OmniDecider");
+  assert.ok(ids.includes("startlux"));
+  assert.equal(getDecisionFamily("startlux").create.name, "createStartLuxDecider");
   for (const [id, model, revision] of [
     ["dinah", DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION],
     ["decisiontune", DECISIONTUNE_DEFAULT_MODEL, DECISIONTUNE_DEFAULT_REVISION],
     ["gemma-router", GEMMA_ROUTER_DEFAULT_MODEL, GEMMA_ROUTER_DEFAULT_REVISION],
+    ["julia", JULIA_DEFAULT_MODEL, JULIA_DEFAULT_REVISION],
+    ["d1-omni", D1OMNI_DEFAULT_MODEL, D1OMNI_DEFAULT_REVISION],
+    ["startlux", STARTLUX_DEFAULT_MODEL, STARTLUX_DEFAULT_REVISION],
   ]) {
     assert.equal(getDecisionFamily(id).defaults.model, model, `${id}: pinned model`);
     assert.equal(getDecisionFamily(id).defaults.revision, revision, `${id}: pinned revision`);

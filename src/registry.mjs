@@ -106,6 +106,24 @@ import {
   DINAH_DEFAULT_REVISION,
 } from "./dinah.mjs";
 
+import {
+  createJuliaDecider,
+  JULIA_DEFAULT_MODEL,
+  JULIA_DEFAULT_REVISION,
+} from "./julia.mjs";
+
+import {
+  createD1OmniDecider,
+  D1OMNI_DEFAULT_MODEL,
+  D1OMNI_DEFAULT_REVISION,
+} from "./d1omni.mjs";
+
+import {
+  createStartLuxDecider,
+  STARTLUX_DEFAULT_MODEL,
+  STARTLUX_DEFAULT_REVISION,
+} from "./startlux.mjs";
+
 const families = new Map();
 
 /**
@@ -223,6 +241,30 @@ registerDecisionFamily("dinah", {
     revision: DINAH_DEFAULT_REVISION,
   },
   create: createDinahDecider,
+});
+
+registerDecisionFamily("julia", {
+  defaults: {
+    model: JULIA_DEFAULT_MODEL,
+    revision: JULIA_DEFAULT_REVISION,
+  },
+  create: createJuliaDecider,
+});
+
+registerDecisionFamily("d1-omni", {
+  defaults: {
+    model: D1OMNI_DEFAULT_MODEL,
+    revision: D1OMNI_DEFAULT_REVISION,
+  },
+  create: createD1OmniDecider,
+});
+
+registerDecisionFamily("startlux", {
+  defaults: {
+    model: STARTLUX_DEFAULT_MODEL,
+    revision: STARTLUX_DEFAULT_REVISION,
+  },
+  create: createStartLuxDecider,
 });
 
 /**

@@ -1161,3 +1161,202 @@ export const DINAH_DEFAULTS: {
   padTokenId: number;
   calibration: { temperature: number[][]; platt: number[] };
 };
+
+// ---------------------------------------------------------------------------
+// julia
+// ---------------------------------------------------------------------------
+
+export interface JuliaOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number;
+}
+
+export function createJuliaDecider(opts?: JuliaOptions): Promise<Decider>;
+
+export function renderJuliaContent(content: unknown): string;
+export function juliaOptionTexts(question: NormalizedQuestion): string[];
+
+export function encodeJuliaQuestions(spec: {
+  encode: (text: string) => number[];
+  stateText: unknown;
+  questions: NormalizedQuestion[];
+  maxLength?: number;
+  headLength?: number;
+  padMultiple?: number;
+  clsId: number;
+  sepId: number;
+  markerId: number;
+  markerToken?: string;
+}): {
+  rows: Array<{
+    type: string;
+    qtype: number;
+    instructions: string;
+    state: string;
+    options: string[];
+    optionTexts: string[];
+    optionIds: number[][];
+    headText: string;
+    headIds: number[];
+    stateText: string;
+    stateIds: number[];
+    ids: number[];
+    markers: number[];
+  }>;
+  length: number;
+  paddedLength: number;
+  truncated: boolean;
+};
+
+export function bufferJuliaBatch(rows: Array<{
+  ids: number[];
+  markers: number[];
+  qtype: number;
+}>, spec?: { padMultiple?: number }): {
+  B: number;
+  L: number;
+  K: number;
+  length: number;
+  counts: number[];
+  ids: BigInt64Array;
+  attentionMask: BigInt64Array;
+  markerPos: BigInt64Array;
+  markerMask: Uint8Array;
+  qtype: BigInt64Array;
+};
+
+export function juliaAnswersFromLogits(spec: {
+  logits: number[][];
+  questions: NormalizedQuestion[];
+}): Answer[];
+
+export function juliaDisplayProbabilities(values: number[]): number[];
+
+export const JULIA_DEFAULT_MODEL: string;
+export const JULIA_DEFAULT_REVISION: string;
+export const JULIA_DEFAULT_FILE: string;
+export const JULIA_QTYPE: Record<QuestionType, number>;
+export const JULIA_QTYPE_NAMES: string[];
+export const JULIA_MIN_OPTIONS: number;
+export const JULIA_MAX_OPTIONS: number;
+export const JULIA_MAX_LEN: number;
+export const JULIA_DEFAULTS: {
+  maxLen: number;
+  headLength: number;
+  padMultiple: number;
+  optionTokenLimit: number;
+  minHeadBudget: number;
+  minHeadTokens: number;
+  markerToken: string;
+};
+
+// ---------------------------------------------------------------------------
+// d1-omni
+// ---------------------------------------------------------------------------
+
+export interface D1OmniOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number;
+  batchSize?: number;
+}
+
+export function createD1OmniDecider(opts?: D1OmniOptions): Promise<Decider>;
+
+export function renderD1OmniContent(content: unknown): string;
+
+export function d1OmniMarkers(spec: {
+  encode: (text: string) => number[];
+  tokenId: (token: string) => number;
+  question: NormalizedQuestion;
+}): { ids: number[]; markers: number[]; options: string[] };
+
+export function buildD1OmniPrompt(spec: {
+  encode: (text: string) => number[];
+  tokenId: (token: string) => number;
+  bosId: number;
+  state: unknown;
+  question: NormalizedQuestion;
+  maxLen?: number;
+}): {
+  type: string;
+  qtype: number;
+  instructions: string;
+  options: string[];
+  ids: number[];
+  markers: number[];
+};
+
+export function d1OmniQuestionType(type: QuestionType): number;
+
+export function d1OmniAnswersFromLogits(spec: {
+  logits: number[][];
+  questions: NormalizedQuestion[];
+}): Answer[];
+
+export const D1OMNI_DEFAULT_MODEL: string;
+export const D1OMNI_DEFAULT_REVISION: string;
+export const D1OMNI_DEFAULT_FILE: string;
+export const D1OMNI_Q8_FILE: string;
+export const D1OMNI_MAX_POSITIONS: number;
+export const D1OMNI_QTYPE: Record<QuestionType, number>;
+export const D1OMNI_QTYPE_NAMES: string[];
+export const D1OMNI_NOUL_LABELS: string[];
+export const D1OMNI_OPTION_PREFIX: string;
+export const D1OMNI_DEFAULTS: { maxLen: number; batchSize: number };
+
+// ---------------------------------------------------------------------------
+// startlux
+// ---------------------------------------------------------------------------
+
+export interface StartLuxOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number | null;
+}
+
+export function createStartLuxDecider(opts?: StartLuxOptions): Promise<Decider>;
+
+export function buildStartLuxPrompt(state: unknown, def: StartLuxQuestionDef): string;
+export function renderStartLuxChat(system: string, user: string): string;
+
+export interface StartLuxQuestionDef {
+  type: QuestionType;
+  instructions: string;
+  options: Array<{ id: string; criterion: string | null }>;
+}
+
+export function startLuxQuestionDef(question: NormalizedQuestion): StartLuxQuestionDef;
+export function startLuxLetterIndex(letter: string): number;
+export function startLuxProbabilities(logits: number[], temperature?: number): number[];
+
+export function startLuxWideChoice(keys: string[], groupProbs: number[][], spec?: {
+  group?: number;
+  keep?: number;
+  maxOptions?: number;
+}): {
+  groups: string[][];
+  first: Record<string, number>;
+  finalists: string[];
+};
+
+export function startLuxAnswers(spec: {
+  probs: number[][];
+  questions: NormalizedQuestion[];
+}): Answer[];
+
+export const STARTLUX_DEFAULT_MODEL: string;
+export const STARTLUX_DEFAULT_REVISION: string;
+export const STARTLUX_DEFAULT_FILE: string;
+export const STARTLUX_Q4F16_FILE: string;
+export const STARTLUX_FP16_FILE: string;
+export const STARTLUX_DECISION_CONFIG_FILE: string;
+export const STARTLUX_LETTER_TOKEN_IDS: number[];
+export const STARTLUX_TEMPERATURES: Record<QuestionType, number>;
+export const STARTLUX_MAX_OPTIONS: number;
+export const STARTLUX_WIDE_CHOICE: { group: number; keep: number; residual: number };
+export const STARTLUX_DEFAULTS: { maxLen: number | null };

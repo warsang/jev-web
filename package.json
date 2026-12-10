@@ -1,7 +1,7 @@
 {
   "name": "jev-web",
-  "version": "0.11.0",
-  "description": "Run open-jev-, Laya-, Strands-Decider-, Bekko-, Decision-, Kev-, Vega-, clef-, Dinah-, DecisionTune- and EmbeddingGemma-router-shaped typed-decision models in the browser: one state plus typed questions in, calibrated probabilities out.",
+  "version": "0.12.0",
+  "description": "Run open-jev-, Laya-, Strands-Decider-, Bekko-, Decision-, Kev-, Vega-, clef-, Dinah-, DecisionTune-, EmbeddingGemma-router-, Julia-, d1-omni- and StartLux-shaped typed-decision models in the browser: one state plus typed questions in, calibrated probabilities out.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -42,7 +42,10 @@
     "transformers.js",
     "webgpu",
     "browser",
-    "classification"
+    "classification",
+    "julia",
+    "d1-omni",
+    "startlux"
   ],
   "scripts": {
     "dev": "vite",
@@ -93,7 +96,7 @@
     "eslint": "^10.16.0",
     "fast-check": "^4.11.0",
     "globals": "^17.14.0",
-    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "onnxruntime-web": "1.31.1",
     "typescript": "^7.0.2",
     "vite": "^6.3.5"
   },

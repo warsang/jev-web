@@ -210,7 +210,7 @@ async function readBytesWithProgress(res, url, onProgress) {
 }
 
 // Negative-cache key suffix for "this graph has no external-data sibling".
-const NO_EXTERNAL_DATA = "#jev-no-external-data";
+const NO_EXTERNAL_DATA = "jev-no-external-data=1";
 
 // Negative-cache key suffix for "this JSON file is a definite 404".
 const JSON_404 = "#jev-json-404";
@@ -233,7 +233,7 @@ const JSON_404 = "#jev-json-404";
  */
 export async function fetchOnnxExternalData(url, { fetchImpl = fetch, onProgress = null, force = false } = {}) {
   const store = await modelCacheStore();
-  const marker = `${url}${NO_EXTERNAL_DATA}`;
+  const marker = `${url}${url.includes("?") ? "&" : "?"}${NO_EXTERNAL_DATA}`;
   if (store && !force) {
     try {
       if (await store.match(marker)) return null;
