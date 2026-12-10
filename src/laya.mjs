@@ -1,4 +1,4 @@
-export { requestPersistentStorage, fetchCachedBytes, fetchOnnxExternalData } from "./fetch.mjs";
+export { requestPersistentStorage, fetchCachedBytes, fetchOnnxExternalData, fetchOnnxExternalDataFiles, onnxExternalDataLocations } from "./fetch.mjs";
 export {
   LAYA_DEFAULT_MODEL,
   LAYA_DEFAULT_REVISION,

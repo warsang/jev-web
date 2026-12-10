@@ -17,6 +17,8 @@ import { DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION } from "../src/dinah.mjs";
 import { JULIA_DEFAULT_MODEL, JULIA_DEFAULT_REVISION } from "../src/julia.mjs";
 import { D1OMNI_DEFAULT_MODEL, D1OMNI_DEFAULT_REVISION } from "../src/d1omni.mjs";
 import { STARTLUX_DEFAULT_MODEL, STARTLUX_DEFAULT_REVISION } from "../src/startlux.mjs";
+import { PPLX_DEFAULT_MODEL, PPLX_DEFAULT_REVISION } from "../src/pplx.mjs";
+import { JPT_DEFAULT_MODEL, JPT_DEFAULT_REVISION } from "../src/jpt.mjs";
 
 function makeRuntime(id, opts) {
   return {
@@ -55,6 +57,10 @@ test("built-in families are registered", () => {
   assert.equal(getDecisionFamily("d1-omni").create.name, "createD1OmniDecider");
   assert.ok(ids.includes("startlux"));
   assert.equal(getDecisionFamily("startlux").create.name, "createStartLuxDecider");
+  assert.ok(ids.includes("pplx"));
+  assert.equal(getDecisionFamily("pplx").create.name, "createPplxDecider");
+  assert.ok(ids.includes("jpt"));
+  assert.equal(getDecisionFamily("jpt").create.name, "createJptDecider");
   for (const [id, model, revision] of [
     ["dinah", DINAH_DEFAULT_MODEL, DINAH_DEFAULT_REVISION],
     ["decisiontune", DECISIONTUNE_DEFAULT_MODEL, DECISIONTUNE_DEFAULT_REVISION],
@@ -62,6 +68,8 @@ test("built-in families are registered", () => {
     ["julia", JULIA_DEFAULT_MODEL, JULIA_DEFAULT_REVISION],
     ["d1-omni", D1OMNI_DEFAULT_MODEL, D1OMNI_DEFAULT_REVISION],
     ["startlux", STARTLUX_DEFAULT_MODEL, STARTLUX_DEFAULT_REVISION],
+    ["pplx", PPLX_DEFAULT_MODEL, PPLX_DEFAULT_REVISION],
+    ["jpt", JPT_DEFAULT_MODEL, JPT_DEFAULT_REVISION],
   ]) {
     assert.equal(getDecisionFamily(id).defaults.model, model, `${id}: pinned model`);
     assert.equal(getDecisionFamily(id).defaults.revision, revision, `${id}: pinned revision`);

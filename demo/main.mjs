@@ -514,6 +514,9 @@ const MODEL_CHOICES = {
   clef: { family: "clef" },
   decision3: { family: "decision3" },
   decisiontune: { family: "decisiontune" },
+  "kev-4b": { family: "kev", variant: "4b" },
+  pplx: { family: "pplx" },
+  jpt: { family: "jpt" },
   "vega-fp16": { family: "vega" },
   "strands-decider": { family: "strands-decider" },
 };

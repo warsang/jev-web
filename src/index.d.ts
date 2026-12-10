@@ -325,6 +325,15 @@ export function fetchOnnxExternalData(url: string, opts?: {
   force?: boolean;
 }): Promise<{ path: string; data: Uint8Array } | null>;
 
+export function onnxExternalDataLocations(modelBytes: ArrayBuffer | Uint8Array | null): string[];
+
+export function fetchOnnxExternalDataFiles(url: string, opts?: {
+  modelBytes?: ArrayBuffer | Uint8Array | null;
+  fetchImpl?: FetchImpl;
+  onProgress?: ProgressCallback | null;
+  force?: boolean;
+}): Promise<Array<{ path: string; data: Uint8Array }>>;
+
 // ---------------------------------------------------------------------------
 // Laya
 // ---------------------------------------------------------------------------
@@ -1360,3 +1369,98 @@ export const STARTLUX_TEMPERATURES: Record<QuestionType, number>;
 export const STARTLUX_MAX_OPTIONS: number;
 export const STARTLUX_WIDE_CHOICE: { group: number; keep: number; residual: number };
 export const STARTLUX_DEFAULTS: { maxLen: number | null };
+
+// ---------------------------------------------------------------------------
+// pplx
+// ---------------------------------------------------------------------------
+
+export interface PplxOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number | null;
+}
+
+export type PplxQuestionDef =
+  | { type: "choice"; instructions: string | null; criteria: Record<string, unknown> }
+  | { type: "noul"; instructions: string | null; criteria?: Record<string, unknown> }
+  | { type: "score"; instructions: string | null; criteria: string[] };
+
+export function createPplxDecider(opts?: PplxOptions): Promise<Decider>;
+
+export function renderPplxContent(value: unknown): string;
+export function pplxQuestionDef(question: NormalizedQuestion): PplxQuestionDef;
+export function pplxCodeForIndex(index: number): string | null;
+export function buildPplxPrompt(state: unknown, questionDef: PplxQuestionDef): string;
+
+export function pplxAnswersFromLogits(spec: {
+  logits: number[][];
+  questions: NormalizedQuestion[];
+  temperature?: number;
+}): Answer[];
+
+export function pplxStateInputs(
+  session: { inputMetadata?: Array<{ name: string; type?: string; shape?: number[]; dims?: number[] }> },
+  Tensor: new (type: string, data: Float32Array, dims: number[]) => unknown,
+): Record<string, unknown>;
+
+export const PPLX_DEFAULT_MODEL: string;
+export const PPLX_DEFAULT_REVISION: string;
+export const PPLX_DEFAULT_FILE: string;
+export const PPLX_DEFAULTS: { maxLen: number; temperature: number };
+export const PPLX_CODES: string[];
+export const PPLX_TEMPERATURE: number;
+export const PPLX_MAX_LEN: number;
+export const PPLX_MARKER: string;
+export const PPLX_SEPARATOR: string;
+
+// ---------------------------------------------------------------------------
+// jpt
+// ---------------------------------------------------------------------------
+
+export interface JptOptions extends BaseDeciderOptions {
+  model?: string;
+  revision?: string;
+  file?: string;
+  maxLen?: number | null;
+}
+
+export interface JptQuestionDef {
+  type: QuestionType;
+  head: string;
+  keys: string[];
+  texts: string[];
+}
+
+export function createJptDecider(opts?: JptOptions): Promise<Decider>;
+export function renderJptContent(value: unknown, indent?: number): string;
+export function jptOptionLetters(count: number): string[];
+export function jptQuestionDef(question: NormalizedQuestion): JptQuestionDef;
+export function buildJptPrompt(state: unknown, question: NormalizedQuestion, labels?: string[]): string;
+
+export function jptAnswersFromLogits(spec: {
+  logits: number[][];
+  questions: NormalizedQuestion[];
+  temperature?: number;
+}): Answer[];
+
+export function jptStateInputs(
+  inputMetadata: Array<{ name: string; type?: string; shape?: Array<number | string> }>,
+  spec: { ids: number[]; batchSize?: number; dims?: Record<string, number> },
+): Array<{
+  name: string;
+  type: string;
+  data: Float32Array | BigInt64Array | Int32Array | Uint16Array;
+  dims: number[];
+}>;
+
+export const JPT_DEFAULT_MODEL: string;
+export const JPT_DEFAULT_REVISION: string;
+export const JPT_DEFAULT_FILE: string;
+export const JPT_DEFAULTS: { maxLen: number; temperature: number; batchSize: number; kvCacheDim: number };
+export const JPT_LETTERS: string[];
+export const JPT_TEMPERATURE: number;
+export const JPT_MAX_LEN: number;
+export const JPT_MAX_OPTIONS: number;
+export const JPT_INSTRUCTION: string;
+export const JPT_ANSWER: string;

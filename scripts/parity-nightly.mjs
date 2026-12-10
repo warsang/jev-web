@@ -95,9 +95,13 @@ async function nativeOrt() {
   }
   class Tensor extends native.Tensor {
     constructor(type, data, dims) {
-      super(type, type === "int64" && !(data instanceof BigInt64Array)
-        ? BigInt64Array.from(data, (value) => BigInt(value))
-        : data, dims);
+      let payload = data;
+      if (type === "int64" && !(data instanceof BigInt64Array)) {
+        payload = BigInt64Array.from(data, (value) => BigInt(value));
+      } else if (type === "float16" && data instanceof Uint16Array && typeof globalThis.Float16Array === "function") {
+        payload = new globalThis.Float16Array(data.buffer, data.byteOffset, data.length);
+      }
+      super(type, payload, dims);
     }
   }
   return {
@@ -137,6 +141,10 @@ const CASES = {
   julia: { state: STATE, questions: QUESTIONS },
   "d1-omni": { state: STATE, questions: QUESTIONS },
   startlux: { state: STATE, questions: QUESTIONS },
+  pplx: {
+    state: STATE, questions: QUESTIONS, tolerance: 1e-2,
+    setup: async () => ({ ort: await nativeOrt() }),
+  },
   decisiontune: {
     state: STATE, questions: QUESTIONS, tolerance: 1e-2,
     setup: async () => ({ ort: await nativeOrt() }),

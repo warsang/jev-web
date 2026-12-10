@@ -13,8 +13,8 @@ export const KEV_VARIANTS = {
   "4b": {
     model: KEV_4B_MODEL,
     revision: KEV_4B_REVISION,
-    bytes: 1_070_000_000,
-    description: "kev-4b, 1.07 GB q4 browser ONNX",
+    bytes: 2_520_000_000,
+    description: "kev-4b, 2.5 GB q4 browser ONNX (3 weight shards)",
   },
 };
 

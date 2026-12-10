@@ -29,6 +29,8 @@ test("the public entry point exports the documented surface", () => {
     "createJuliaDecider",
     "createD1OmniDecider",
     "createStartLuxDecider",
+    "createPplxDecider",
+    "createJptDecider",
     "resolveDevice",
     "resolveDtype",
     "detectWebGPU",

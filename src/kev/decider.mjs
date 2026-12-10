@@ -2,7 +2,7 @@ import { normalizeQuestions } from "../questions.mjs";
 import { answersFromScores } from "../answers.mjs";
 import { now, hfUrl, createSerialQueue, reportOptionalFailure } from "../util.mjs";
 import {
-  fetchCachedBytes, fetchCachedJson, fetchOnnxExternalData,
+  fetchCachedBytes, fetchCachedJson, fetchOnnxExternalDataFiles,
 } from "../fetch.mjs";
 import { resolveDtype } from "../config.mjs";
 import {
@@ -125,10 +125,10 @@ async function openKevRuntime(opts = {}) {
       const modelBytes = await fetchCachedBytes(u, {
         fetchImpl, onProgress: (p) => onProgress?.(p), persist: true,
       });
-      const external = await fetchOnnxExternalData(u, {
-        fetchImpl, onProgress: (p) => onProgress?.(p),
+      const external = await fetchOnnxExternalDataFiles(u, {
+        modelBytes, fetchImpl, onProgress: (p) => onProgress?.(p),
       });
-      const options = external ? { ...sessionOpts, externalData: [external] } : sessionOpts;
+      const options = external.length ? { ...sessionOpts, externalData: external } : sessionOpts;
       return ortMod.InferenceSession.create(modelBytes, options);
     });
   const { session, activeDevice } = await openKevSession({

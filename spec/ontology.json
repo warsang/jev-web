@@ -18,7 +18,9 @@
         "dinah",
         "julia",
         "d1-omni",
-        "startlux"
+        "startlux",
+        "pplx",
+        "jpt"
       ],
       "coveredBy": ["src/registry.mjs"],
       "discover": {
