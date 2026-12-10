@@ -786,6 +786,21 @@ test("a definite 404 for an optional file is remembered (no re-probe)", async ()
   assert.equal(second.source, first.source, "answered from the cache, offline");
 });
 
+test("the external-data marker is a query key, not a fragment a cached model can answer", async () => {
+  const url = "https://example.test/repo/resolve/rev/marker-model.onnx";
+  const calls = [];
+  const fetchImpl = async (u, init) => {
+    calls.push(`${init?.method ?? "GET"} ${u}`);
+    return { ok: false, status: 404 };
+  };
+  assert.equal(await fetchOnnxExternalData(url, { fetchImpl }), null);
+  const store = cacheStores.get("kf-models-v1");
+  assert.ok(
+    store?.has(`${url}?jev-no-external-data=1`),
+    "the marker is a query URL, so CacheStorage cannot strip it onto the model key");
+  assert.equal(calls.length, 2);
+});
+
 test("fetchOnnxExternalData remembers 'no external data' so reloads don't re-probe", async () => {
   const url = "https://example.test/repo/resolve/rev/model.onnx";
   const probes = [];
