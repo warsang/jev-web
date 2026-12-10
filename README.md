@@ -1101,9 +1101,12 @@ TypeScript definitions for the whole surface ship in the package
   checkpoints and diffs the answers against `parity/baselines.json`. It runs
   nightly (`.github/workflows/nightly.yml`); families without a baseline are
   skipped, a drift exits non-zero. The baselines cover every family but
-  `clef`: its fused fp16 graph loads only inside a browser (onnxruntime-node
-  rejects it at load, and the 1.4 GB graph does not fit onnxruntime-web's
-  wasm32 heap on a headless host), so that family reports SKIP for now. Three
+  `clef` and `jpt`: clef's fused fp16 graph loads only inside a browser
+  (onnxruntime-node rejects it at load, and the 1.4 GB graph does not fit
+  onnxruntime-web's wasm32 heap on a headless host), so that family reports
+  SKIP; jpt's float16 state feeds are rejected by the locked onnxruntime-node
+  1.30 wrapper, so its real-weight check lives in
+  `export/jpt/make_js_fixtures.mjs` (which runs the same graph natively). Three
   other headless accommodations are worth knowing: `vega` is recorded from its
   split q8 export — the fused fp16 export is 1.7 GB and likewise does not fit
   the wasm32 heap — while `strands-decider` (1.8 GB) and `decisiontune`
@@ -1111,11 +1114,12 @@ TypeScript definitions for the whole surface ship in the package
   lockfile (the same copy transformers resolves; the wasm32 heap cannot hold
   either graph). Native CPU inference also
   rounds differently per host, so the native families (`open-jev`,
-  `strands-decider`, `decisiontune`) compare at a 1e-2 tolerance while the
-  deterministic wasm families stay at 1e-4. The three external-weight families
-  (`julia`, `d1-omni`, `startlux`) record through the default Node ORT entry,
-  which mounts the `.onnx_data` sibling; their browser path uses the wasm-only
-  bundle (see [External weights](#external-weights-and-the-onnx-runtime-build)).
+  `strands-decider`, `decisiontune`, `pplx`, `jpt`) compare at a 1e-2 tolerance
+  while the deterministic wasm families stay at 1e-4. The external-weight families
+  (`julia`, `d1-omni`, `startlux`, `pplx`, `jpt`) record through the default Node
+  ORT entry, which mounts every `.onnx_data` shard; the 4B exports run through
+  the native runtime because their 2.5–2.7 GB packs exceed the wasm32 heap (see
+  [External weights](#external-weights-and-the-onnx-runtime-build)).
 
 ## Demos
 
