@@ -967,14 +967,16 @@ Space's `startlux.js`, byte-identical on 61 reference prompts):
 
 ## External weights and the ONNX runtime build
 
-Julia, d1-omni and StartLux publish their weights as an `…onnx_data` sibling
-file. In a browser these families import `onnxruntime-web/wasm` rather than the
-WebGPU bundle, because the WebGPU bundle cannot mount external weight files
-(`Module.MountedFiles is not available`); they therefore report `device: "wasm"`
-and accept an injected `ort` if your host ships a build that can mount them.
-Hosts that want WebGPU for these checkpoints must inject such a build and the
-external data themselves. Node resolves the default `onnxruntime-web` entry,
-which mounts the same files.
+Large checkpoints publish their weights as `…onnx_data` sibling files, often
+split into several shards (the 4B exports use two or three). The loaders read
+the graph's own `external_data.location` entries with
+`onnxExternalDataLocations(bytes)` and fetch each declared shard with
+`fetchOnnxExternalDataFiles(url, { modelBytes: bytes })`, then hand ORT the whole
+array through `session_options.externalData`. A graph that declares no shards
+makes no request at all.
+
+Mounting works on the default `onnxruntime-web` entry, WebGPU included; a host
+that injects its own `ort` keeps control of the execution provider.
 
 `fetchOnnxExternalData` also remembers a definite "no external data" answer in
 the Cache API under a marker URL; the marker now carries a query string, because
