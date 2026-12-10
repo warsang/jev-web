@@ -1001,6 +1001,10 @@ and `decision_config.json`):
 - the browser pack is restricted to one unpadded request of at most 2,048
   tokens; longer input raises `RangeError`, nothing is truncated.
 
+Caveat: like the other 4B packs this one is happiest on WebGPU. A GPU-less
+headless run answers from wasm (about nine minutes for three questions); the
+weights load on either provider.
+
 ## JPT family (llm2jev chat-choice, full-vocabulary readout)
 
 `createJptDecider(options)` runs [JPT-4B](https://huggingface.co/Ruurd/JPT-4B-ONNX)
@@ -1033,6 +1037,11 @@ Protocol implemented here (mirrors the upstream llm2jev prompt and the pack's
 - `softmax(option_logits / 1.036)` gives the distribution; `choice` keys the
   answer by your labels, `noul` maps to the false/true slots, `score` returns the
   expected level index; a prompt over 8,192 tokens raises `RangeError`.
+
+Caveat: this is a desktop-WebGPU checkpoint. The 2.47 GB pack plus its
+248k-vocabulary logits exhaust the wasm32 heap (`std::bad_alloc`), so the wasm
+fallback cannot run it; on an RTX 2070 through WebGPU the demo answers three
+questions in ~119 s. The weights load fine on either provider.
 
 ## External weights and the ONNX runtime build
 
@@ -1173,7 +1182,7 @@ penetration testing with proof.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-10` on commit `e93d327`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-10` on commit `10b373d`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|

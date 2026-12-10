@@ -1,6 +1,6 @@
 # Assurance metrics
 
-Measured at `2026-12-10` on commit `e93d327`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-10` on commit `10b373d`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 How the score is built: [assurance.md](assurance.md).
 
